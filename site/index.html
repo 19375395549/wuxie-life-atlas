@@ -71,22 +71,22 @@ if (readOnlyView) document.documentElement.dataset.readOnly = '';
  <button type="button" id="sync-notion-now" class="primary" aria-label="从 Notion 读取最新数据">↻ 从 Notion 刷新</button>
  <span id="cloud-sync-time" class="dim" style="font-size:12px" role="status" aria-live="polite">尚未完成云端读取</span>
  <small class="dim" style="letter-spacing:0">前台每60秒检查 · 返回网页时检查</small>
-</div><h1 id="atlas-title">无邪人生目标树</h1><p>60 年终身预算 · 目标星图 × 痛点金字塔　<span class="eyebrow">LIFETIME BUDGET ATLAS</span></p><div class="entry-actions" id="entry-actions"><button type="button" class="primary" id="open-goal-entry">＋ 登记新目标</button><button type="button" class="primary" id="open-pain-entry">＋ 登记新痛点</button><span class="entry-hint">点击后展开表单；填写目标或痛点名称，再点“确认登记”。</span><span class="save-state" id="save-state" role="status" aria-live="polite">正在检测保存方式…</span></div><div class="status-helper" id="run-status" role="status" aria-live="polite"><b>交互状态：</b><span id="run-status-text" class="warning">尚未确认可用。如果点击登记无反应，请先下载 HTML 文件，使用 Windows 上的 Chrome 打开本地文件；不要直接在聊天文件预览中填写。</span><button type="button" id="run-self-check">检测按钮是否能响应</button></div><div class="stats"><div class="box"><span>60 年工资收入假设</span><strong id="income-total">—</strong></div><div class="box"><span>终身消费预算 · B001</span><strong id="budget-total">816.87 万</strong></div><div class="box"><span>P0 温饱保障目标</span><strong>100 万</strong></div><div class="box"><span>已录入实际值 / 具体目标</span><strong id="count">— / 30</strong></div></div>
+</div><h1 id="atlas-title">无邪人生目标树</h1><p>60 年终身预算 · 目标星图 × 痛点金字塔　<span class="eyebrow">LIFETIME BUDGET ATLAS</span></p><div class="entry-actions" id="entry-actions"><button type="button" class="primary" id="open-goal-entry">＋ 登记新目标</button><button type="button" class="primary" id="open-pain-entry">＋ 登记新痛点</button><span class="entry-hint">点击后展开表单；填写目标或痛点名称，再点“确认登记”。</span><span class="save-state" id="save-state" role="status" aria-live="polite">正在检测保存方式…</span></div><div class="status-helper" id="run-status" role="status" aria-live="polite"><b>交互状态：</b><span id="run-status-text" class="warning">尚未确认可用。如果点击登记无反应，请先下载 HTML 文件，使用 Windows 上的 Chrome 打开本地文件；不要直接在聊天文件预览中填写。</span><button type="button" id="run-self-check">检测按钮是否能响应</button></div><div class="stats"><div class="box"><span>60 年工资收入假设</span><strong id="income-total">—</strong></div><div class="box"><span>终身消费预算</span><strong id="budget-total">816.87 万</strong></div><div class="box"><span>温饱保障目标</span><strong>100 万</strong></div><div class="box"><span>已录入实际值 / 具体目标</span><strong id="count">— / 30</strong></div></div>
 <section class="panel pain-panel" id="pain-section">
   <div class="row between"><div><span class="section-kicker">PAIN → GOAL / PROBLEM ATLAS</span><h2>痛点金字塔</h2></div><small id="pain-count-note">20 个痛点</small></div>
   <div class="pain-layout">
     <div class="pyramid-panel"><div class="row between"><b>痛点层级</b><button id="all-pains">查看全部</button></div><div id="pyramid" class="pyramid" role="group" aria-label="按需求等级筛选痛点">
-      <button class="demand-tier" data-level="P2" type="button" aria-pressed="false"><span class="recycle-icon" aria-hidden="true"><span class="recycle-body"></span><span class="recycle-lid"></span><span class="recycle-paper"></span><span class="recycle-mark">♻︎</span></span><strong>P2 无需</strong><span class="demand-caption">毫无影响 · 无足轻重</span><span class="demand-count"></span></button>
-      <button class="demand-tier trapezoid" data-level="P1" type="button" aria-pressed="false"><strong>P1 软需</strong><span class="demand-caption">问题不大 · 可有可无</span><span class="demand-count"></span></button>
-      <button class="demand-tier trapezoid" data-level="P0" type="button" aria-pressed="false"><strong>P0 刚需</strong><span class="demand-caption">问题严重 · 必须解决</span><span class="demand-count"></span></button>
+      <button class="demand-tier" data-level="P2" type="button" aria-pressed="false"><span class="recycle-icon" aria-hidden="true"><span class="recycle-body"></span><span class="recycle-lid"></span><span class="recycle-paper"></span><span class="recycle-mark">♻︎</span></span><strong>无需</strong><span class="demand-caption">毫无影响 · 无足轻重</span><span class="demand-count"></span></button>
+      <button class="demand-tier trapezoid" data-level="P1" type="button" aria-pressed="false"><strong>软需</strong><span class="demand-caption">问题不大 · 可有可无</span><span class="demand-count"></span></button>
+      <button class="demand-tier trapezoid" data-level="P0" type="button" aria-pressed="false"><strong>刚需</strong><span class="demand-caption">问题严重 · 必须解决</span><span class="demand-count"></span></button>
     </div><div id="pain-category-path" class="row"></div><div id="pain-category-layers" class="row"></div></div>
     <div class="pain-detail" id="pain-detail" aria-live="polite"></div>
   </div>
-  <div class="subheader"><div class="row between"><b>痛点登记簿</b><small id="pain-matches"></small></div><div class="row"><input id="pain-q" placeholder="搜索痛点编号、名称或对应目标" aria-label="搜索痛点"><button id="clear-pain-filter">清除筛选</button></div><div id="pain-register" class="pain-register"></div></div>
-  <details id="pain-entry" data-entry><summary>＋ 继续登记痛点</summary><form id="pain-add-form" class="form-grid" novalidate><label>痛点名称<input id="new-pain-name" required maxlength="100" placeholder="填写真实需要解决的问题"></label><label>所属分类<select id="new-pain-tier"><option value="L0">P0 生存保障</option><option value="L1">P1 经济与职业安全</option><option value="L2">P2 健康与生活</option><option value="L3">P3 资源与跨境能力</option><option value="L4">P4 情感与关系</option><option value="L5">P5 发展与商业</option></select></label><label>补充说明（选填）<input id="new-pain-note" maxlength="230" placeholder="具体场景、影响等"></label><button class="primary" type="button" id="confirm-pain-add">确认登记痛点</button></form><div class="entry-error" id="pain-entry-feedback" role="status" aria-live="polite"></div></details>
+  <div class="subheader"><div class="row between"><b>痛点登记簿</b><small id="pain-matches"></small></div><div class="row"><input id="pain-q" placeholder="搜索痛点、分类或对应目标名称" aria-label="搜索痛点"><button id="clear-pain-filter">清除筛选</button></div><div id="pain-register" class="pain-register"></div></div>
+  <details id="pain-entry" data-entry><summary>＋ 继续登记痛点</summary><form id="pain-add-form" class="form-grid" novalidate><label>痛点名称<input id="new-pain-name" required maxlength="100" placeholder="填写真实需要解决的问题"></label><label>所属分类<select id="new-pain-tier"><option value="L0">生存保障</option><option value="L1">经济与职业安全</option><option value="L2">健康与生活</option><option value="L3">资源与跨境能力</option><option value="L4">情感与关系</option><option value="L5">发展与商业</option></select></label><label>补充说明（选填）<input id="new-pain-note" maxlength="230" placeholder="具体场景、影响等"></label><button class="primary" type="button" id="confirm-pain-add">确认登记痛点</button></form><div class="entry-error" id="pain-entry-feedback" role="status" aria-live="polite"></div></details>
 </section>
 <div class="layout"><section class="stage"><div class="toolbar"><b>目标星图</b><button id="home">总览</button><button id="back">上一级</button><div class="tools"><button id="minus" aria-label="缩小">−</button><button id="plus" aria-label="放大">＋</button><button id="reset">复位视角</button><button id="toggle-orbit" type="button">暂停旋转</button></div></div><div id="scene"><canvas aria-label="三维目标树，可用右侧节点列表浏览相同内容"></canvas></div><div class="caption">拖动旋转 · 滚轮缩放 · 点击节点进入下一层　｜　预算越大，球体越大、越靠近中心；未填预算位于最外层</div></section><aside id="detail"></aside></div>
-<section class="panel"><details open><summary>目标登记簿 <small id="goal-count-note">　GOAL INDEX / 30</small></summary><div class="row"><input id="q" aria-label="搜索目标" placeholder="搜索编号或目标名称"><select id="filter" aria-label="按分支筛选"><option value="">全部分支</option><option>G001</option><option>G002</option><option>G003</option></select><small id="matches"></small></div><div id="register" class="register"></div>
+<section class="panel"><details open><summary>目标登记簿 <small id="goal-count-note">　GOAL INDEX / 30</small></summary><div class="row"><input id="q" aria-label="搜索目标" placeholder="搜索目标名称或分类"><select id="filter" aria-label="按分类筛选"><option value="">全部分类</option><option value="G001">现金财富积累目标</option><option value="G002">生活物质与消费目标</option><option value="G003">投资资产目标</option></select><small id="matches"></small></div><div id="register" class="register"></div>
 <details id="goal-tree-manager" class="subheader editor-only">
  <summary>管理目标树分类</summary>
  <div class="row">
@@ -97,10 +97,10 @@ if (readOnlyView) document.documentElement.dataset.readOnly = '';
  </div>
  <ul id="goal-category-list" aria-label="目标树分类"></ul>
 </details>
-<details class="subheader" id="goal-entry" data-entry><summary>＋ 新增目标（保留原编号，自动顺延）</summary>
+<details class="subheader" id="goal-entry" data-entry><summary>＋ 新增目标</summary>
 <form id="goal-add-form" class="form-grid" novalidate>
-<label>所属分支<select id="new-goal-branch"><option value="G001">G001 现金财富</option><option value="G002">G002 生活消费</option><option value="G003">G003 投资资产</option></select></label>
-<label>显示分类<select id="new-goal-category"><option value="">沿用所属分支</option></select></label>
+<label>预算归属<select id="new-goal-branch"><option value="G001">现金财富</option><option value="G002">生活消费</option><option value="G003">投资资产</option></select></label>
+<label>所属分类<select id="new-goal-category"><option value="">沿用预算归属</option></select></label>
 <label>新目标名称<input id="new-goal-name" required maxlength="100" placeholder="填写新目标"></label>
 <label>目标预算/金额（元，可不填）<input id="new-goal-budget" type="number" min="0" step="0.01" placeholder="待确认"></label>
 <label>说明（选填）<input id="new-goal-note" maxlength="250" placeholder="数量、周期或交付条件"></label>
@@ -123,7 +123,6 @@ if (readOnlyView) document.documentElement.dataset.readOnly = '';
   <h2 id="category-title"></h2>
   <label>名称<input id="category-name" required maxlength="100"></label>
   <label>上级分类<select id="category-parent"></select></label>
-  <label id="category-code-row">分类编号<input id="category-code" readonly aria-readonly="true"></label>
   <p id="category-feedback" role="status"></p>
   <div class="row">
    <button id="category-save" class="primary" type="submit">保存分类</button>
@@ -137,11 +136,11 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 function add(id,name,parent,budget,note,measure){let node={id,name,parent,budget,note,measure,children:[]};nodes.set(id,node);if(parent)nodes.get(parent).children.push(node);if(measure)goals.push(node);return node}
 const defaultGoalRootName=el('atlas-title').textContent;
 const root=add('V1.8',defaultGoalRootName,null,null,'原有 30 项具体目标继续保留，可新增目标，并用痛点金字塔关联。');
-add('G001','现金财富积累目标',root.id,null,'一个现金目标，七个递进里程碑；里程碑金额不能相加。');add('G002','生活物质与消费目标',root.id,8168716,'B001 消费登记共 26 项；不含温饱备用金及投资本金。');add('G003','投资资产目标',root.id,30000,'3 项目标本金，不是持仓市值或收益。');
+add('G001','现金财富积累目标',root.id,null,'一个现金目标，七个递进里程碑；里程碑金额不能相加。');add('G002','生活物质与消费目标',root.id,8168716,'消费登记共 26 项；不含温饱备用金及投资本金。');add('G003','投资资产目标',root.id,30000,'3 项目标本金，不是持仓市值或收益。');
 add('G001-01','现金财富增长','G001',1e9,'1,000 元是规划起点，不是已核实余额。按当前净现金核对各阶段。','当前可支配净现金');
 ['启动期','储备期','积累期','百万现金阶段','财富扩张期','资本增长期','最终财富目标'].forEach((name,index)=>add('M0'+(index+1),name,'G001-01',10**(index+3),'同一现金目标的阶段门槛；100 万现金里程碑与温饱保障不构成两笔资金。'));
-add('A','食品、服饰及温饱保障','G002',1e6,'P0 第一优先级。饮食与服饰 ¥837,000 已计入消费；另预留 ¥163,000，不是第 27 项消费，也不代表实际存款。');add('B','房产、交通及数码设备','G002',6668000,'7 项消费预算；购置、维护与换新均按原版假设。');add('C','健康与运动','G002',144000,'健身卡按年付均摊。');add('D','AI、办公软件及数字服务','G002',519716,'16 项。美元按原版参考汇率 6.6611 折算，沿用原登记金额，不是现价。');
-const expenses=[['别墅',4200000,'购置 300 万元，维护 2 万元/年'],['特斯拉',2100000,'25 万元/辆，每 10 年更换，维护 1 万元/年'],['台式电脑',80000,'8,000 元，每 6 年更换'],['笔记本电脑',72000,'6,000 元，每 5 年更换'],['平板电脑',36000,'3,000 元，每 5 年更换'],['国际版苹果手机',90000,'6,000 元，每 4 年更换'],['谷歌AI手机',90000,'6,000 元，每 4 年更换'],['饮食',657000,'P0 · 30 元/天，以每年 365 天计算'],['服饰',180000,'P0 · 3,000 元/年（暂估）'],['健身卡',144000,'2,400 元/年'],['ChatGPT Plus',95920,'20 美元/月'],['Notion 商业版',95920,'20 美元/月'],['Runway会员',57552,'12 美元/月'],['剪映 SVIP',42480,'59 元/月'],['Claude Pro',79933,'200 美元/年'],['Gemini Plus',47912,'9.99 美元/月'],['小卡健康永久会员',99,'一次性价格 99 元'],['一刻相册',6480,'108 元/年'],['百度网盘',17880,'298 元/年'],['夸克网盘',18000,'300 元/年'],['阿里云盘',11880,'198 元/年'],['123云盘',12180,'203 元/年'],['Google云盘',0,'假设已含于套餐，非确认永久免费'],['OneDrive',0,'假设已含于套餐，非确认永久免费'],['Office家庭版',29880,'498 元/年'],['VPN会员',3600,'15 元/3个月']];expenses.forEach(([name,budget,note],index)=>add('G002-'+String(index+1).padStart(2,'0'),name,index<7?'B':index<9?'A':index===9?'C':'D',budget,note+'。金额按 V1.7 规划口径，未核实部分为暂估。','累计实际支出'));
+add('A','食品、服饰及温饱保障','G002',1e6,'刚需 · 第一优先级。饮食与服饰 ¥837,000 已计入消费；另预留 ¥163,000，不是第 27 项消费，也不代表实际存款。');add('B','房产、交通及数码设备','G002',6668000,'7 项消费预算；购置、维护与换新均按原版假设。');add('C','健康与运动','G002',144000,'健身卡按年付均摊。');add('D','AI、办公软件及数字服务','G002',519716,'16 项。美元按原版参考汇率 6.6611 折算，沿用原登记金额，不是现价。');
+const expenses=[['别墅',4200000,'购置 300 万元，维护 2 万元/年'],['特斯拉',2100000,'25 万元/辆，每 10 年更换，维护 1 万元/年'],['台式电脑',80000,'8,000 元，每 6 年更换'],['笔记本电脑',72000,'6,000 元，每 5 年更换'],['平板电脑',36000,'3,000 元，每 5 年更换'],['国际版苹果手机',90000,'6,000 元，每 4 年更换'],['谷歌AI手机',90000,'6,000 元，每 4 年更换'],['饮食',657000,'刚需 · 30 元/天，以每年 365 天计算'],['服饰',180000,'刚需 · 3,000 元/年（暂估）'],['健身卡',144000,'2,400 元/年'],['ChatGPT Plus',95920,'20 美元/月'],['Notion 商业版',95920,'20 美元/月'],['Runway会员',57552,'12 美元/月'],['剪映 SVIP',42480,'59 元/月'],['Claude Pro',79933,'200 美元/年'],['Gemini Plus',47912,'9.99 美元/月'],['小卡健康永久会员',99,'一次性价格 99 元'],['一刻相册',6480,'108 元/年'],['百度网盘',17880,'298 元/年'],['夸克网盘',18000,'300 元/年'],['阿里云盘',11880,'198 元/年'],['123云盘',12180,'203 元/年'],['Google云盘',0,'假设已含于套餐，非确认永久免费'],['OneDrive',0,'假设已含于套餐，非确认永久免费'],['Office家庭版',29880,'498 元/年'],['VPN会员',3600,'15 元/3个月']];expenses.forEach(([name,budget,note],index)=>add('G002-'+String(index+1).padStart(2,'0'),name,index<7?'B':index<9?'A':index===9?'C':'D',budget,note+'。金额按 V1.7 规划口径，未核实部分为暂估。','累计实际支出'));
 ['加密货币','黄金','美股'].forEach((name,index)=>add('G003-0'+(index+1),name,'G003',10000,'本金目标；不计收益，不并入消费预算。','实际投入本金'));
 const key='wuxie-goal-twin-v17-actuals',valid=(id,amount)=>nodes.get(id)?.measure&&Number.isFinite(amount)&&amount>=0&&amount<=Number.MAX_SAFE_INTEGER/100;let records={},focus=root,selected=root,yaw=0,pitch=.13,zoom=1,hits=[];try{if(!readOnlyView){const stored=JSON.parse(localStorage.getItem(key)||'{}');for(const [id,value] of Object.entries(stored))if(valid(id,value))records[id]=value}}catch{el('msg').textContent='浏览器存储不可用或无法读取旧记录，请使用备份。'}
 function save(){try{localStorage.setItem(key,JSON.stringify(records));el('msg').textContent='实际记录已保存在当前浏览器。'}catch{el('msg').textContent='无法持久保存，请在关闭前导出实际记录。'}refresh()}
@@ -151,7 +150,7 @@ function editRegisteredGoal(id){
  openRecordEditor('goals',id);
 }
 function button(name,handler){const newButton=document.createElement('button');newButton.textContent=name;newButton.onclick=handler;return newButton}
-function detail(){const n=selected, actual=records[n.id],crumb=[];let ancestor=n;while(ancestor){crumb.unshift(ancestor.name);ancestor=nodes.get(ancestor.parent)}const side=el('detail'),displayId=n.categoryNode?n.code:n.id;side.innerHTML=`<small class="eyebrow">NODE INSPECTOR　/　${esc(displayId)}</small><h2>${esc(n.name)}</h2><small class="dim">${esc(crumb.join(' › '))}</small><p>${esc(n.note)}</p>`;if(n.budget!=null)side.innerHTML+=`<label>${n.id==='A'?'含备用金的保障目标':n.id.startsWith('G002')||['B','C','D'].includes(n.id)?'60 年消费预算':n.id.startsWith('M')?'现金阶段门槛':'目标金额'}</label><div class="amount">${money(n.budget)}</div>`;if(n.measure){
+function detail(){const n=selected, actual=records[n.id],crumb=[];let ancestor=n;while(ancestor){crumb.unshift(ancestor.name);ancestor=nodes.get(ancestor.parent)}const side=el('detail');side.innerHTML=`<small class="eyebrow">节点详情</small><h2>${esc(n.name)}</h2><small class="dim">${esc(crumb.join(' › '))}</small><p>${esc(n.note)}</p>`;if(n.budget!=null)side.innerHTML+=`<label>${n.id==='A'?'含备用金的保障目标':n.id.startsWith('G002')||['B','C','D'].includes(n.id)?'60 年消费预算':n.id.startsWith('M')?'现金阶段门槛':'目标金额'}</label><div class="amount">${money(n.budget)}</div>`;if(n.measure){
  const comparison=actual===undefined?'尚无实际记录':
    n.budget==null?'目标金额待确认':
    n.budget===0?(actual===0?'已记录零支出':'已发生套餐外支出'):
@@ -159,12 +158,14 @@ function detail(){const n=selected, actual=records[n.id],crumb=[];let ancestor=n
    '目标达成比例 '+(actual/n.budget*100).toFixed(2)+'%';
  side.innerHTML+=`<p>${comparison}${actual===undefined?'':' · 实际金额 '+money(actual)}</p>`;
 }
-if(n.id.startsWith('M')){const balance=records['G001-01'];side.insertAdjacentHTML('beforeend',`<p>实际状态：${balance===undefined?'待确认':balance>=n.budget?'已达门槛':'未达门槛'}</p>`)}if(n.children.length){side.insertAdjacentHTML('beforeend',`<h3>下一级 <small> / ${n.children.length}</small></h3><div id="children"></div>`);n.children.forEach(child=>el('children').append(button((child.categoryNode?child.code:child.id)+'　'+child.name+'　›',()=>route(child.id))))}el('back').disabled=!n.parent}
+if(n.id.startsWith('M')){const balance=records['G001-01'];side.insertAdjacentHTML('beforeend',`<p>实际状态：${balance===undefined?'待确认':balance>=n.budget?'已达门槛':'未达门槛'}</p>`)}if(n.children.length){side.insertAdjacentHTML('beforeend',`<h3>下一级 <small> / ${n.children.length}</small></h3><div id="children"></div>`);n.children.forEach(child=>el('children').append(button(child.name+'　›',()=>route(child.id))))}el('back').disabled=!n.parent}
 function budgetOrder(left,right){const a=left.budget,b=right.budget;return Number(b!=null)-Number(a!=null)||(b??0)-(a??0)||left.id.localeCompare(right.id,'en',{numeric:true})}
-function register(){const query=el('q').value.trim().toLowerCase();const matches=goals.filter(n=>(!el('filter').value||(n.branch??n.id.slice(0,4))===el('filter').value)&&(n.id+n.name).toLowerCase().includes(query)).sort(budgetOrder);el('matches').textContent=matches.length+' 项 · 按预算从高到低';el('register').replaceChildren(...matches.map(n=>{const item=button('',()=>editRegisteredGoal(n.id));item.className='item';item.innerHTML=`<span><code>${n.id.length===36?'未编号':n.id}</code><br>${esc(n.name)}</span><small>${n.budget==null?'预算待填写':money(n.budget)}</small>`;return item}));if(!matches.length)el('register').textContent='没有匹配的目标。'}
+function goalPath(n){const parts=[],seen=new Set();let parent=nodes.get(n?.parent);while(parent&&!seen.has(parent.id)&&parent!==root){seen.add(parent.id);parts.unshift(parent.name);parent=nodes.get(parent.parent)}return parts.join(' › ')||root.name}
+function underGoalCategory(n,id){if(!id)return true;const seen=new Set();let parent=nodes.get(n.parent);while(parent&&!seen.has(parent.id)){if(parent.id===id)return true;seen.add(parent.id);parent=nodes.get(parent.parent)}return false}
+function register(){const query=el('q').value.trim().toLowerCase();const matches=goals.filter(n=>underGoalCategory(n,el('filter').value)&&(goalPath(n)+' '+n.name).toLowerCase().includes(query)).sort(budgetOrder);el('matches').textContent=matches.length+' 项 · 按预算从高到低';el('register').replaceChildren(...matches.map(n=>{const item=button('',()=>editRegisteredGoal(n.id));item.className='item';item.innerHTML=`<span><small class="dim">${esc(goalPath(n))}</small><br>${esc(n.name)}</span><small>${n.budget==null?'预算待填写':money(n.budget)}</small>`;return item}));if(!matches.length)el('register').textContent='没有匹配的目标。'}
 function refresh(){el('count').textContent=Object.keys(records).length+' / '+goals.length;detail();register();draw()}
 function simulate(){const salary=el('salary').valueAsNumber;el('scenario').textContent=Number.isFinite(salary)&&salary>=0?`每月仅扣消费后：${money(salary-8168716/720)}　｜　60 年扣除消费及投资本金后：${money(salary*720-8198716)}　｜　再预留温饱备用金后：${money(salary*720-8361716)}`:'请输入非负月薪。'}el('salary').oninput=simulate;simulate();el('filter').onchange=register;el('q').oninput=register;el('home').onclick=()=>route(root.id);el('back').onclick=()=>selected.parent&&route(selected.parent);
-el('exporter').onclick=()=>{const anchor=document.createElement('a');const url=URL.createObjectURL(new Blob([JSON.stringify({version:'V1.7',records},null,2)],{type:'application/json'}));anchor.href=url;anchor.download='无邪目标树-V1.7-实际记录.json';anchor.click();setTimeout(()=>URL.revokeObjectURL(url),2000)};el('importer').onclick=()=>el('file').click();el('file').onchange=async()=>{try{const file=el('file').files[0];if(!file)return;if(file.size>100000)throw Error();const data=JSON.parse(await file.text());if(data.version!=='V1.7'||!data.records||typeof data.records!=='object'||Array.isArray(data.records)||Object.entries(data.records).some(([id,val])=>!valid(id,val)))throw Error();if(Object.keys(data.records).some(id=>id in records&&records[id]!==data.records[id])&&!confirm('备份含不同的实际值，要覆盖这些同编号记录吗？'))return;Object.assign(records,data.records);save()}catch{el('msg').textContent='无法读取备份：请使用 V1.7 导出的有效记录。'}finally{el('file').value=''}};
+el('exporter').onclick=()=>{const anchor=document.createElement('a');const url=URL.createObjectURL(new Blob([JSON.stringify({version:'V1.7',records},null,2)],{type:'application/json'}));anchor.href=url;anchor.download='无邪目标树-V1.7-实际记录.json';anchor.click();setTimeout(()=>URL.revokeObjectURL(url),2000)};el('importer').onclick=()=>el('file').click();el('file').onchange=async()=>{try{const file=el('file').files[0];if(!file)return;if(file.size>100000)throw Error();const data=JSON.parse(await file.text());if(data.version!=='V1.7'||!data.records||typeof data.records!=='object'||Array.isArray(data.records)||Object.entries(data.records).some(([id,val])=>!valid(id,val)))throw Error();if(Object.keys(data.records).some(id=>id in records&&records[id]!==data.records[id])&&!confirm('备份含不同的实际值，要覆盖这些同一目标的记录吗？'))return;Object.assign(records,data.records);save()}catch{el('msg').textContent='无法读取备份：请使用 V1.7 导出的有效记录。'}finally{el('file').value=''}};
 const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),palette=['#81e5c4','#f2b978','#91b1ff'];function color(n){let top=n;while(top.parent&&top.parent!==root.id)top=nodes.get(top.parent);return palette[root.children.indexOf(top)]||'#d7f9eb'}
 function visualBudget(node,seen=new Set()){
  if(!node||seen.has(node.id))return null;
@@ -176,7 +177,7 @@ function visualBudget(node,seen=new Set()){
 }
 function draw(){const width=canvas.clientWidth,height=canvas.clientHeight,dpr=Math.min(devicePixelRatio||1,2);if(canvas.width!==Math.round(width*dpr)||canvas.height!==Math.round(height*dpr)){canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr)}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);const size=Math.min(width*.45,height*.72)*zoom;function project(x,y,z){const xx=x*Math.cos(yaw)+z*Math.sin(yaw),zz=z*Math.cos(yaw)-x*Math.sin(yaw),yy=y*Math.cos(pitch)-zz*Math.sin(pitch),depth=zz*Math.cos(pitch)+y*Math.sin(pitch),scale=3.5/(3.5-depth);return {x:width*.5+xx*size*scale,y:height*.48+yy*size*scale,z:depth,scale}}function path(points,stroke,line=1){ctx.beginPath();points.forEach((p,index)=>index?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle=stroke;ctx.lineWidth=line;ctx.stroke()}function ring(radius,tilt,shade){const points=[];for(let step=0;step<=128;step++){const theta=step*2*Math.PI/128;points.push(project(radius*Math.cos(theta),radius*Math.sin(theta)*Math.sin(tilt),radius*Math.sin(theta)*Math.cos(tilt)))}path(points,shade)}
 for(let i=0;i<100;i++){const x=((i*947)%997)/997*width,y=((i*613)%991)/991*height;ctx.fillStyle=i%7===0?'#7796ab':'#344456';ctx.fillRect(x,y,i%7===0?1.4:1,1)}ring(.97,.44,'#344957');ring(1.01,.44,'#253749');ring(.57,.44,'#273d49');const points=[],origin=project(0,0,0);points.push({...origin,n:focus,r:focus===root?29:22,central:true});const children=[...focus.children].sort(budgetOrder),total=children.length;const childBudgets=children.map(child=>visualBudget(child)),logs=childBudgets.filter(Number.isFinite).map(value=>Math.log1p(value)),minLog=logs.length?Math.min(...logs):0,maxLog=logs.length?Math.max(...logs):1,spread=Math.max(.0001,maxLog-minLog);children.forEach((child,index)=>{const amount=childBudgets[index],score=Number.isFinite(amount)?(logs.length===1?.68:(Math.log1p(amount)-minLog)/spread):0;const theta=index*2.399963229728653-Math.PI/2,distance=.94-score*.48,x=Math.cos(theta)*distance,y=Math.sin(theta)*distance*.58,z=(score-.5)*.22+Math.sin(theta*1.7)*.10,p=project(x,y,z),radius=(total>12?6.5:9)+score*(total>12?10:13)+(child.categoryNode?2:0);path([origin,p],color(child)+(score>.66?'99':'60'),.9+score*.9);points.push({...p,n:child,r:radius,central:false,amount,score});if(focus===root){const preview=[...child.children].sort(budgetOrder).slice(0,18);for(let k=0;k<preview.length;k++){const previewBudget=visualBudget(preview[k]),previewScore=Number.isFinite(previewBudget)&&maxLog>0?Math.min(1,Math.log1p(previewBudget)/maxLog):0,a=k*2.399963229728653+.7,offset=.13+previewScore*.06,s=project(x+Math.cos(a)*offset,y+Math.sin(a)*offset*.55,z+.08*Math.sin(a));path([p,s],color(child)+'35');ctx.fillStyle=color(child)+'aa';ctx.beginPath();ctx.arc(s.x,s.y,1.8+previewScore*1.8,0,7);ctx.fill()}}});hits=[];const labels=[],mobile=width<500;points.sort((left,right)=>left.z-right.z);for(const p of points){const c=color(p.n),r=p.r*Math.min(1.3,Math.max(.76,p.scale))*Math.min(1,zoom);let glow=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,r*2.8);glow.addColorStop(0,c+'65');glow.addColorStop(1,c+'00');ctx.fillStyle=glow;ctx.fillRect(p.x-r*2.8,p.y-r*2.8,r*5.6,r*5.6);let sphere=ctx.createRadialGradient(p.x-r*.34,p.y-r*.38,0,p.x,p.y,r);sphere.addColorStop(0,'#f1fffb');sphere.addColorStop(.35,c);sphere.addColorStop(1,'#263c4d');ctx.fillStyle=sphere;ctx.beginPath();ctx.arc(p.x,p.y,r,0,2*Math.PI);ctx.fill();if(p.central||selected===p.n){ctx.strokeStyle=c+'99';ctx.beginPath();ctx.ellipse(p.x,p.y,r*1.44,r*.55,-.4,0,2*Math.PI);ctx.stroke()}hits.push({...p,r:Math.max(15,r+4)});labels.push({...p,r,c})}
-const occupied=[];for(const p of labels.sort((a,b)=>Number(b.n===selected)-Number(a.n===selected)||Number(b.central)-Number(a.central))){const short={'G001':'现金财富积累','G002':'生活物质与消费','G003':'投资资产','A':'温饱保障 · P0','B':'房产交通与数码','C':'健康与运动','D':'软件及数字服务'};let title=p.n.categoryNode?(p.n.code+' '+p.n.name):short[p.n.id]||p.n.name;ctx.font=`${p.central?'600':'500'} ${mobile?11:13}px system-ui`;
+const occupied=[];for(const p of labels.sort((a,b)=>Number(b.n===selected)-Number(a.n===selected)||Number(b.central)-Number(a.central))){const short={'G001':'现金财富积累','G002':'生活物质与消费','G003':'投资资产','A':'温饱保障','B':'房产交通与数码','C':'健康与运动','D':'软件及数字服务'};let title=p.n.name;ctx.font=`${p.central?'600':'500'} ${mobile?11:13}px system-ui`;
 const labelLimit=Math.max(24,width-20);
 if(ctx.measureText(title).width>labelLimit){
  const characters=Array.from(title);
@@ -243,7 +244,7 @@ function allBudget(){return originalBudget+customGoals.reduce((sum,g)=>sum+(g.pa
 function allInvestment(){return originalInvestment+customGoals.reduce((sum,g)=>sum+(g.parent==='G003'&&g.budget!=null?g.budget:0),0)}
 function updateBudgetView(){if(nodes.has('G002'))nodes.get('G002').budget=allBudget();if(nodes.has('G003'))nodes.get('G003').budget=allInvestment();el('budget-total').textContent=formatWan(allBudget());el('goal-count-note').textContent=' GOAL INDEX / '+goals.length;root.note=root.children.filter(node=>!node.measure).length+' 个顶层分支、'+goals.length+' 项具体目标；额外登记 '+customGoals.length+' 项。'}
 function makeNextGoalId(branch){let high=0;for(const g of goals){const m=g.id.match(new RegExp('^'+branch+'-(\\d+)$'));if(m)high=Math.max(high,Number(m[1]))}return branch+'-'+String(high+1).padStart(2,'0')}
-el('goal-add-form').onsubmit=e=>{e.preventDefault();const parent=el('new-goal-branch').value,name=el('new-goal-name').value.trim(),raw=el('new-goal-budget').value.trim(),budget=raw===''?null:Number(raw),note=el('new-goal-note').value.trim(),feedback=el('goal-entry-feedback');if(!name){feedback.textContent='请先填写新目标名称（必填）。';el('new-goal-name').focus();return}const duplicate=goals.find(g=>g.parent===parent&&g.name.trim()===name);if(duplicate){feedback.textContent='已登记：'+duplicate.id+' · '+name+'；未重复建档。';route(duplicate.id);return}if(!['G001','G002','G003'].includes(parent)||budget!==null&&(!Number.isFinite(budget)||budget<0||budget>1e13)){feedback.textContent='所属分支或预算金额无效，请检查。';el('new-goal-budget').focus();return}const id=makeNextGoalId(parent);const item={id,name,parent,budget,note:note||'后续可补充完成标准与实际数据；金额尚待核实。'};customGoals.push(item);add(item.id,item.name,item.parent,item.budget,item.note,parent==='G002'?'累计实际支出':parent==='G003'?'实际投入本金':'实际达成金额');const saved=persistV18(goalsKey,customGoals);updateBudgetView();refresh();simulateV18();renderPain();route(id);el('new-goal-name').value='';el('new-goal-budget').value='';el('new-goal-note').value='';feedback.innerHTML='<div class="entry-success">'+esc(id)+' · '+esc(name)+(saved?' 已登记并保存在当前浏览器':' 已加入当前页面，但未持久保存；请导出备份')+'。原有目标不变。</div>';feedback.scrollIntoView({block:'nearest'});el('msg').textContent= saved?'登记成功：'+id+' · '+name+'。已保存至当前浏览器。':'登记成功但无法持久保存：'+id+'。请导出备份。'};
+el('goal-add-form').onsubmit=e=>{e.preventDefault();const parent=el('new-goal-branch').value,name=el('new-goal-name').value.trim(),raw=el('new-goal-budget').value.trim(),budget=raw===''?null:Number(raw),note=el('new-goal-note').value.trim(),feedback=el('goal-entry-feedback');if(!name){feedback.textContent='请先填写新目标名称（必填）。';el('new-goal-name').focus();return}const duplicate=goals.find(g=>g.parent===parent&&g.name.trim()===name);if(duplicate){feedback.textContent='已登记：'+name+'；未重复建档。';route(duplicate.id);return}if(!['G001','G002','G003'].includes(parent)||budget!==null&&(!Number.isFinite(budget)||budget<0||budget>1e13)){feedback.textContent='所属分支或预算金额无效，请检查。';el('new-goal-budget').focus();return}const id=makeNextGoalId(parent);const item={id,name,parent,budget,note:note||'后续可补充完成标准与实际数据；金额尚待核实。'};customGoals.push(item);add(item.id,item.name,item.parent,item.budget,item.note,parent==='G002'?'累计实际支出':parent==='G003'?'实际投入本金':'实际达成金额');const saved=persistV18(goalsKey,customGoals);updateBudgetView();refresh();simulateV18();renderPain();route(id);el('new-goal-name').value='';el('new-goal-budget').value='';el('new-goal-note').value='';feedback.innerHTML='<div class="entry-success">'+esc(name)+(saved?' 已登记并保存在当前浏览器':' 已加入当前页面，但未持久保存；请导出备份')+'。原有目标不变。</div>';feedback.scrollIntoView({block:'nearest'});el('msg').textContent= saved?'登记成功：'+name+'。已保存至当前浏览器。':'登记成功但无法持久保存：'+name+'。请导出备份。'};
 
 const tiers=[
  {id:'L0',name:'生存保障'},
@@ -259,7 +260,7 @@ const painDefs=[
 {id:'P003',name:'没有衣服穿',tier:'L0',goals:['G002-09'],note:'对应终身服饰保障。'},
 {id:'P004',name:'不知道吃什么？营养配菜',tier:'L0',goals:['G002-08'],note:'饮食预算仅部分对应；营养配菜的具体成果和方案尚待登记。'},
 {id:'P005',name:'没有衣服穿？九件套',tier:'L0',goals:['G002-09'],note:'原样保留为服饰痛点的细化条目；“九件套”清单待确认。'},
-{id:'P006',name:'没有工作',tier:'L1',goals:[],note:'尚无明确的就业目标编号，待新增对应目标。'},
+{id:'P006',name:'没有工作',tier:'L1',goals:[],note:'尚无明确的就业目标，待新增对应目标。'},
 {id:'P007',name:'没有稳定收入来源',tier:'L1',goals:['G001-01'],note:'与现金积累相关，但稳定收入是不同的可交付目标，待新增对应目标。'},
 {id:'P008',name:'肥胖',tier:'L2',goals:['G002-10','G002-08'],note:'健身卡与饮食是相关资源，减脂和体型目标尚未在当前目标树内单独登记。'},
 {id:'P009',name:'电脑硬盘损耗',tier:'L2',goals:['G002-03','G002-04'],note:'电脑换新预算只部分对应；硬盘维修、备份和替换需求尚待细化。'},
@@ -281,7 +282,9 @@ let painLinks=loadJson(linksKey,{});if(!painLinks||typeof painLinks!=='object'||
 const allPains=()=>[...painDefs,...extraPains], painById=id=>allPains().find(x=>x.id===id);
 let painFocus='P001',painTierFilter=null,activeHierarchy=null;
 function linkedIds(p){let stored=painLinks[p.id];return [...new Set([...(p.goals||[]),...(Array.isArray(stored)?stored:[])])].filter(id=>nodes.has(id))}
-function tierName(id){if(activeHierarchy)return activeHierarchy.pains.find(node=>node.id===id)?.name||'待分类';const t=tiers.find(x=>x.id===id);return t?t.name:'待确认'}
+function cleanCategoryLabel(name){return String(name||'').replace(/^P[0-5]\s+(?=\S)/,'')}
+function tierName(id){if(activeHierarchy)return cleanCategoryLabel(activeHierarchy.pains.find(node=>node.id===id)?.name||'待分类');const t=tiers.find(x=>x.id===id);return t?t.name:'待确认'}
+function painPath(id){if(!activeHierarchy)return tierName(id);const parts=[],seen=new Set();let current=id;while(current&&!seen.has(current)){seen.add(current);const node=activeHierarchy.pains.find(n=>n.id===current);if(!node)break;parts.unshift(cleanCategoryLabel(node.name));current=node.parent}return parts.join(' › ')||'待分类'}
 function belongsToPainCategory(id,ancestor){
  if(!activeHierarchy)return id===ancestor||ancestor===(id==='L0'?'P0':'P1');
  for(let category=id;category;category=activeHierarchy.pains.find(node=>node.id===category)?.parent){
@@ -307,17 +310,17 @@ function renderPyramid(){
  }
  if(activeHierarchy)renderPainCategories();
 }
-function renderPainDetail(){const p=painById(painFocus);if(!p){el('pain-detail').textContent='请选择痛点';return}const linked=linkedIds(p);const box=el('pain-detail');box.innerHTML='<small class="section-kicker">PAIN INSPECTOR / '+esc(p.id)+'</small><h3>'+esc(p.name)+'</h3><p class="tiny">'+esc(tierName(p.tier))+'</p><p>'+esc(p.note||'具体情况待补充。')+'</p><h3>对应目标</h3><div class="mapped" id="mapped-goals"></div><div class="map-add"><select id="pain-select-goal" aria-label="选择要关联的目标"><option value="">选择已有目标…</option></select><button type="button" class="primary" id="pain-link">关联目标</button></div><p class="tiny">不能直接对应的痛点，先保留“待登记目标”；新增目标后再关联。关联不等于已经解决。</p>';
-const area=el('mapped-goals');if(!linked.length)area.innerHTML='<span class="tiny">待登记对应目标</span>';else for(const id of linked){let b=document.createElement('button');b.className='chip';b.textContent=id+' · '+nodes.get(id).name;b.title='点击查看对应目标';b.onclick=()=>route(id);area.append(b)}
-const opts=el('pain-select-goal');for(const goal of goals){const opt=document.createElement('option');opt.value=goal.id;opt.textContent=goal.id+' · '+goal.name;opts.append(opt)}el('pain-link').onclick=()=>{const id=opts.value;if(!id||linked.includes(id))return;const arr=Array.isArray(painLinks[p.id])?painLinks[p.id]:[];painLinks[p.id]=[...new Set([...arr,id])];persistV18(linksKey,painLinks);renderPain()}}
-function renderPainRegister(){let query=el('pain-q').value.trim().toLowerCase();const items=allPains().filter(p=>(painTierFilter===null||belongsToPainCategory(p.tier,painTierFilter))&&[p.id,p.name,...linkedIds(p)].join(' ').toLowerCase().includes(query)).sort((a,b)=>a.id.localeCompare(b.id,'en',{numeric:true}));el('pain-count-note').textContent=allPains().length+' 个痛点';el('pain-matches').textContent='匹配 '+items.length+' 项';const target=el('pain-register');target.replaceChildren();for(const p of items){const b=document.createElement('button');b.className='item pain-item'+(painFocus===p.id?' active-pain':'');b.innerHTML='<small>'+esc(p.id)+' / '+esc(tierName(p.tier))+'</small><strong>'+esc(p.name)+'</strong><span class="tag">'+(linkedIds(p).length?linkedIds(p).map(esc).join('、'):'待登记对应目标')+'</span>';b.onclick=()=>{painFocus=p.id;renderPain();openRecordEditor('pains',p.id)};target.append(b)}if(!items.length)target.textContent='没有匹配的痛点。'}
+function renderPainDetail(){const p=painById(painFocus);if(!p){el('pain-detail').textContent='请选择痛点';return}const linked=linkedIds(p);const box=el('pain-detail');box.innerHTML='<small class="section-kicker">痛点详情</small><h3>'+esc(p.name)+'</h3><p class="tiny">'+esc(painPath(p.tier))+'</p><p>'+esc(p.note||'具体情况待补充。')+'</p><h3>对应目标</h3><div class="mapped" id="mapped-goals"></div><div class="map-add"><select id="pain-select-goal" aria-label="选择要关联的目标"><option value="">选择已有目标…</option></select><button type="button" class="primary" id="pain-link">关联目标</button></div><p class="tiny">不能直接对应的痛点，先保留“待登记目标”；新增目标后再关联。关联不等于已经解决。</p>';
+const area=el('mapped-goals');if(!linked.length)area.innerHTML='<span class="tiny">待登记对应目标</span>';else for(const id of linked){let b=document.createElement('button');b.className='chip';b.textContent=nodes.get(id).name;b.title='点击查看对应目标';b.onclick=()=>route(id);area.append(b)}
+const opts=el('pain-select-goal');for(const goal of goals){const opt=document.createElement('option');opt.value=goal.id;opt.textContent=goalPath(goal)+' › '+goal.name;opts.append(opt)}el('pain-link').onclick=()=>{const id=opts.value;if(!id||linked.includes(id))return;const arr=Array.isArray(painLinks[p.id])?painLinks[p.id]:[];painLinks[p.id]=[...new Set([...arr,id])];persistV18(linksKey,painLinks);renderPain()}}
+function renderPainRegister(){let query=el('pain-q').value.trim().toLowerCase();const items=allPains().filter(p=>(painTierFilter===null||belongsToPainCategory(p.tier,painTierFilter))&&[p.name,painPath(p.tier),...linkedIds(p).map(id=>nodes.get(id)?.name||'')].join(' ').toLowerCase().includes(query)).sort((a,b)=>a.id.localeCompare(b.id,'en',{numeric:true}));el('pain-count-note').textContent=allPains().length+' 个痛点';el('pain-matches').textContent='匹配 '+items.length+' 项';const target=el('pain-register');target.replaceChildren();for(const p of items){const b=document.createElement('button');b.className='item pain-item'+(painFocus===p.id?' active-pain':'');b.innerHTML='<small>'+esc(painPath(p.tier))+'</small><strong>'+esc(p.name)+'</strong><span class="tag">'+(linkedIds(p).length?linkedIds(p).map(id=>esc(nodes.get(id)?.name||'')).join('、'):'待登记对应目标')+'</span>';b.onclick=()=>{painFocus=p.id;renderPain();openRecordEditor('pains',p.id)};target.append(b)}if(!items.length)target.textContent='没有匹配的痛点。'}
 function renderPain(){
  const eligible=pain=>painTierFilter===null||belongsToPainCategory(pain.tier,painTierFilter);
  if(!allPains().some(pain=>pain.id===painFocus&&eligible(pain)))painFocus=allPains().find(eligible)?.id??null;
  renderPyramid();renderPainDetail();renderPainRegister();
 }
 el('all-pains').onclick=()=>{painTierFilter=null;renderPain()};el('clear-pain-filter').onclick=()=>{painTierFilter=null;el('pain-q').value='';renderPain()};el('pain-q').oninput=renderPainRegister;
-el('pain-add-form').onsubmit=e=>{e.preventDefault();const name=el('new-pain-name').value.trim(),tier=el('new-pain-tier').value,note=el('new-pain-note').value.trim(),feedback=el('pain-entry-feedback');if(!name){feedback.textContent='请先填写痛点名称（必填）。';el('new-pain-name').focus();return}if(!tiers.some(t=>t.id===tier)){feedback.textContent='请选择有效层级。';return}const next=allPains().reduce((n,p)=>Math.max(n,Number(p.id.slice(1))),0)+1;const pain={id:'P'+String(next).padStart(3,'0'),name,tier,note:note||'对应目标待确认。',goals:[]};extraPains.push(pain);const saved=persistV18(painsKey,extraPains);painFocus=pain.id;painTierFilter=null;el('new-pain-name').value='';el('new-pain-note').value='';renderPain();feedback.innerHTML='<div class="entry-success">'+esc(pain.id)+' · '+esc(name)+(saved?' 已登记并保存在当前浏览器':' 已加入当前页面，但未持久保存；请导出备份')+'。</div>';feedback.scrollIntoView({block:'nearest'});el('msg').textContent=saved?'登记成功：'+pain.id+' · '+name+'。已保存至当前浏览器。':'登记成功但无法持久保存：'+pain.id+'。请导出备份。'};
+el('pain-add-form').onsubmit=e=>{e.preventDefault();const name=el('new-pain-name').value.trim(),tier=el('new-pain-tier').value,note=el('new-pain-note').value.trim(),feedback=el('pain-entry-feedback');if(!name){feedback.textContent='请先填写痛点名称（必填）。';el('new-pain-name').focus();return}if(!tiers.some(t=>t.id===tier)){feedback.textContent='请选择有效层级。';return}const next=allPains().reduce((n,p)=>Math.max(n,Number(p.id.slice(1))),0)+1;const pain={id:'P'+String(next).padStart(3,'0'),name,tier,note:note||'对应目标待确认。',goals:[]};extraPains.push(pain);const saved=persistV18(painsKey,extraPains);painFocus=pain.id;painTierFilter=null;el('new-pain-name').value='';el('new-pain-note').value='';renderPain();feedback.innerHTML='<div class="entry-success">'+esc(name)+(saved?' 已登记并保存在当前浏览器':' 已加入当前页面，但未持久保存；请导出备份')+'。</div>';feedback.scrollIntoView({block:'nearest'});el('msg').textContent=saved?'登记成功：'+name+'。已保存至当前浏览器。':'登记成功但无法持久保存：'+name+'。请导出备份。'};
 function formatWan(amount){
  return (amount/10000).toLocaleString('zh-CN',{maximumFractionDigits:2})+' 万';
 }
@@ -341,7 +344,7 @@ el('file').onchange=async()=>{try{const file=el('file').files[0];if(!file)return
  for(const p of data.extraPains||[]){if(!p||!/^P\d{3,}$/.test(p.id)||!p.name||!tiers.some(t=>t.id===p.tier))throw Error('存在无效痛点');if(!allPains().some(q=>q.id===p.id))extraPains.push(p)}
  if(data.painLinks&&typeof data.painLinks==='object')for(const [id,ids] of Object.entries(data.painLinks)){if(Array.isArray(ids)&&painById(id))painLinks[id]=[...new Set([...(painLinks[id]||[]),...ids.filter(x=>nodes.has(x))])]} }
  for(const [id,val] of Object.entries(data.records)){if(!valid(id,val))throw Error('存在无效金额')}
- const collisions=Object.entries(data.records).some(([id,val])=>id in records&&records[id]!==val);if(collisions&&!confirm('部分同编号实际值不同，是否用备份值覆盖？'))return;
+ const collisions=Object.entries(data.records).some(([id,val])=>id in records&&records[id]!==val);if(collisions&&!confirm('部分同一目标的实际值不同，是否用备份值覆盖？'))return;
  Object.assign(records,data.records);persistV18(goalsKey,customGoals);persistV18(painsKey,extraPains);persistV18(linksKey,painLinks);localStorage.setItem(key,JSON.stringify(records));updateBudgetView();refresh();simulateV18();renderPain();el('msg').textContent='已合并有效备份，原有目标和痛点没有被删除。';
  }catch(err){el('msg').textContent='无法读取备份：'+err.message}finally{el('file').value=''}};
 function openEntry(which){const goal=which==='goal',entry=el(goal?'goal-entry':'pain-entry');entry.open=true;entry.scrollIntoView({behavior:'smooth',block:'center'});const focusId=goal?'new-goal-name':'new-pain-name';try{el(focusId).focus({preventScroll:true})}catch{el(focusId).focus()}el(goal?'goal-entry-feedback':'pain-entry-feedback').textContent='填写名称后，点击「确认登记」保存。'}
@@ -364,7 +367,7 @@ el('confirm-pain-add').addEventListener('click',()=>submitDirect('pain-add-form'
 let checkCount=0;
 el('run-self-check').addEventListener('click',()=>{checkCount++;el('run-status-text').textContent='按钮已响应（第'+checkCount+'次）。可以登记。若刷新后找不到新增目标，请导出备份并在 Chrome 中打开。';el('run-status').classList.add('success');el('run-status').classList.remove('error')});
 let framed=false;try{framed=window.self!==window.top}catch{framed=true}
-el('run-status-text').textContent=framed?'检测到嵌入式预览环境：交互或本地保存可能受限制。请下载 HTML，在 Chrome 中独立打开；可点击「检测按钮是否能响应」。':'脚本已加载、登记处理程序已绑定。点击「检测按钮是否能响应」可验证按钮；登记后将显示编号和保存状态。';
+el('run-status-text').textContent=framed?'检测到嵌入式预览环境：交互或本地保存可能受限制。请下载 HTML，在 Chrome 中独立打开；可点击「检测按钮是否能响应」。':'脚本已加载、登记处理程序已绑定。点击「检测按钮是否能响应」可验证按钮；登记后将显示名称和保存状态。';
 if(framed)el('run-status').classList.add('error');else el('run-status').classList.add('success');
 setSaveState();updateBudgetView();simulateV18();renderPain();refresh();
 </script>
@@ -381,8 +384,7 @@ function categoryOptions(select,kind,excluded=null){
  select.replaceChildren(...(kind==='goals'?[new Option('目标树根目录',rootId)]:[]));
  function addChildren(parent,depth){
    for(const node of categories.filter(category=>category.parent===parent&&category.id!==excluded)){
-     const prefix=kind==='goals'&&node.code?node.code+' · ':'';
-     select.add(new Option('　'.repeat(depth)+prefix+node.name,node.id));
+     select.add(new Option('　'.repeat(depth)+(kind==='pains'?cleanCategoryLabel(node.name):node.name),node.id));
      addChildren(node.id,depth+1);
    }
  }
@@ -415,7 +417,7 @@ function renderPainCategories(){
  if(current.parent)path.append(button('返回上级',()=>selectPainCategory(current.parent)));
  const title=document.createElement('strong');
  title.className='pain-current';
- title.textContent=current.name;
+ title.textContent=painPath(current.id);
  path.append(title);
  if(!readOnlyView){
    const isDemand=demandIds.has(current.id);
@@ -424,7 +426,7 @@ function renderPainCategories(){
  }
  for(const node of categories.filter(category=>category.parent===current.id)){
    const count=allPains().filter(pain=>belongsToPainCategory(pain.tier,node.id)).length;
-   box.append(button(node.name+' · '+count+' 项',()=>selectPainCategory(node.id)));
+   box.append(button(cleanCategoryLabel(node.name)+' · '+count+' 项',()=>selectPainCategory(node.id)));
  }
 }
 const categoryDialog=el('category-editor');
@@ -441,7 +443,7 @@ function renderGoalCategoryList(categories){
  function appendCategories(list,parent){
    for(const category of byParent.get(parent)||[]){
      const row=document.createElement('li');
-     row.append(button(category.code+' · '+category.name,()=>openCategoryEditor('goals',category.id)));
+     row.append(button(category.name,()=>openCategoryEditor('goals',category.id)));
      if(byParent.has(category.id)){
        const children=document.createElement('ul');
        appendCategories(children,category.id);
@@ -458,7 +460,7 @@ function openCategoryEditor(kind,id,parent){
  if(readOnlyView||!cloudReady||cloudBusy)return;
  const isRoot=kind==='goals'&&id===root.id;
  const item=isRoot?root:activeHierarchy?.[kind].find(node=>node.id===id);
- const form=el('category-form'),name=el('category-name'),parents=el('category-parent'),code=el('category-code'),codeRow=el('category-code-row'),feedback=el('category-feedback');
+ const form=el('category-form'),name=el('category-name'),parents=el('category-parent'),feedback=el('category-feedback');
  const addChild=el('category-add-child'),remove=el('category-delete');
  el('category-title').textContent=isRoot?'重命名目标树':item?'编辑分类':'新增分类';
  el('category-save').textContent=isRoot?'保存名称':'保存分类';
@@ -466,15 +468,7 @@ function openCategoryEditor(kind,id,parent){
  categoryOptions(parents,kind,id);
  parents.value=item?.parent??parent??(kind==='goals'?root.id:'P1');
  parents.parentElement.hidden=isRoot;
- codeRow.hidden=kind!=='goals'||isRoot;
- function refreshCode(){
-   if(codeRow.hidden)return;
-   if(item&&parents.value===item.parent){code.value=item.code;return}
-   const parentCode=parents.value===root.id?'':activeHierarchy.goals.find(node=>node.id===parents.value)?.code;
-   const siblingCount=activeHierarchy.goals.filter(node=>node.parent===parents.value&&node.id!==item?.id).length;
-   code.value=parentCode?parentCode+'-'+(siblingCount+1):'G'+(siblingCount+1);
- }
- parents.onchange=refreshCode;refreshCode();
+ parents.onchange=null;
  addChild.hidden=!item;
  remove.hidden=!item||isRoot;
  feedback.textContent='';
@@ -532,10 +526,15 @@ async function loadCloud(){
  activeHierarchy=data.hierarchy;
  if(activeHierarchy){
    applyGoalCategories(activeHierarchy.goals);
+    const goalFilter=el('filter'),oldFilter=goalFilter.value;
+    categoryOptions(goalFilter,'goals');
+    if(goalFilter.options.length&&goalFilter.options[0].value===root.id)goalFilter.remove(0);
+    goalFilter.add(new Option('全部分类',''),0);
+    goalFilter.value=[...goalFilter.options].some(option=>option.value===oldFilter)?oldFilter:'';
    if(!readOnlyView)renderGoalCategoryList(activeHierarchy.goals);
    const goalCategory=el('new-goal-category'),previous=goalCategory.value;
    categoryOptions(goalCategory,'goals');
-   goalCategory.add(new Option('沿用所属分支',''),0);
+   goalCategory.add(new Option('沿用预算归属',''),0);
    goalCategory.value=[...goalCategory.options].some(option=>option.value===previous)?previous:'';
    categoryOptions(el('new-pain-tier'),'pains');
    if(!activeHierarchy.pains.some(node=>node.id===painTierFilter))painTierFilter=null;
@@ -622,7 +621,7 @@ el('goal-add-form').onsubmit=async event=>{
    const category=el('new-goal-category').value;
    const result=await cloudApi('/api/goals','POST',{branch,name,budget,note,...(category?{category}:{})});
    el('new-goal-name').value='';el('new-goal-budget').value='';el('new-goal-note').value='';
-   createdId=result.goal.id;return '✓ 已登记 '+result.goal.id+' · '+name+'，并保存到 Notion 云端。';
+   createdId=result.goal.id;return '✓ 已登记 '+name+'，并保存到 Notion 云端。';
  },feedback);
  if(createdId&&nodes.has(createdId))route(createdId);
 };
@@ -634,7 +633,7 @@ el('pain-add-form').onsubmit=async event=>{
  await withCloudSave(async()=>{
    const result=await cloudApi('/api/pains','POST',{name,tier,note,links:[]});
    el('new-pain-name').value='';el('new-pain-note').value='';painFocus=result.pain.id;
-   return '✓ 已登记 '+result.pain.id+' · '+name+'，并保存到 Notion 云端。';
+   return '✓ 已登记 '+name+'，并保存到 Notion 云端。';
  },feedback);
 };
 // 关联按钮会被原渲染方法重新生成，包装渲染以保证每次都调用服务器保存。
@@ -647,7 +646,7 @@ renderPainDetail=function(){
  link.onclick=async()=>{
    const item=painById(painFocus);if(!item||!select.value)return;
    const ids=[...new Set([...linkedIds(item),select.value])];
-   await withCloudSave(async()=>{await cloudApi('/api/pains/'+encodeURIComponent(item.id),'PATCH',{links:ids});return item.id+' 已关联 '+select.value+'，并保存到 Notion。'},null);
+   await withCloudSave(async()=>{await cloudApi('/api/pains/'+encodeURIComponent(item.id),'PATCH',{links:ids});return item.name+' 已关联 '+(nodes.get(select.value)?.name||'目标')+'，并保存到 Notion。'},null);
  };
 };
 // 云端导出为 JSON；不依赖 localStorage。
@@ -712,7 +711,7 @@ function openRecordEditor(kind,id){
  const isGoal=kind==='goals';
  const form=el('record-form'),fields=el('record-fields'),feedback=el('record-feedback');
  fields.replaceChildren();
- el('record-title').textContent=isGoal&&id===item.pageId?item.name:id+' · '+item.name;
+ el('record-title').textContent=item.name;
  feedback.textContent='';
  function field(label,control,value){
    const wrapper=document.createElement('label');
@@ -731,7 +730,7 @@ function openRecordEditor(kind,id){
    field('层级',select,item.category??item.tier);
  }
  let goalCategory;
- if(isGoal){goalCategory=document.createElement('select');categoryOptions(goalCategory,'goals');field('显示分类',goalCategory,item.category??root.id);}
+ if(isGoal){goalCategory=document.createElement('select');categoryOptions(goalCategory,'goals');field('所属分类',goalCategory,item.category??root.id);}
  let budget,actual,links=[];
  if(isGoal){
    const currency=(label,value)=>{
@@ -747,7 +746,7 @@ function openRecordEditor(kind,id){
    links=cloudSnapshot.goals.map(goal=>{
      const label=document.createElement('label'),input=document.createElement('input');
      input.type='checkbox';input.value=goal.id;input.checked=item.links.includes(goal.id);
-     label.append(input,goal.id+' · '+goal.name);group.append(label);
+     label.append(input,goalPath(nodes.get(goal.id))+' › '+goal.name);group.append(label);
      return input;
    });
    fields.append(group);
@@ -764,7 +763,7 @@ function openRecordEditor(kind,id){
      saved=true;
      await loadCloud();
      recordEditor.close();
-     el('msg').textContent=method==='DELETE'?'已移到 Notion 废纸篓：'+id:'已保存到 Notion：'+id;
+     el('msg').textContent=method==='DELETE'?'已移到 Notion 废纸篓：'+item.name:'已保存到 Notion：'+item.name;
    }catch(error){
      feedback.textContent=saved?'操作已写入，列表刷新失败。请关闭弹窗并刷新网页。':error.message;
    }finally{
