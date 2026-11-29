@@ -5,13 +5,11 @@
  * Fail closed: if Access/JWT/settings are missing, the site and all APIs are blocked.
  */
 const VERSION='2025-09-03';
-const GOAL_FIELDS={name:'目标名称',id:'编号',branch:'类别',parent:'上级编号',budget:'预算人民币',type:'预算类型',actual:'实际金额',note:'说明'};
+const GOAL_FIELDS={name:'目标名称',id:'编号',branch:'类别',parent:'上级编号',budget:'预算人民币',type:'预算类型',actual:'实际金额',note:'备注'};
 const PAIN_FIELDS={name:'痛点名称',id:'编号',tier:'层级',links:'关联目标编号',relation:'对应目标',note:'备注'};
 const TIER_NAMES={'L0':'P0 生存保障','L1':'P1 经济与职业安全','L2':'P2 健康与生活','L3':'P3 资源与跨境能力','L4':'P4 情感与关系','L5':'P5 发展与商业'};
 const PAIN_LEVELS=new Map([['P0','P0 刚需'],['P1','P1 软需'],['P2','P2 无需']]);
 const defaultPainParent=id=>id==='L0'?'P0':'P1';
-const ORDER_FIELD='排列顺序';
-const ORDER_STEP=100;
 const CATEGORY_PREFIX='CAT:';
 const GOAL_ROOT='V1.8';
 const DEFAULT_GOALS=[
@@ -182,70 +180,26 @@ async function queryAll(env,id){
   return results;
 }
 const GOAL_CODE = /^G00[123]-\d{2,}$/;
-function asGoal(page){const p=page.properties||{};const code=readPlain(p[GOAL_FIELDS.id]).trim();return {id:code||page.id,pageId:page.id,name:readPlain(p[GOAL_FIELDS.name]),parent:readPlain(p[GOAL_FIELDS.parent]),branch:readSelect(p[GOAL_FIELDS.branch])||(GOAL_CODE.test(code)?code.slice(0,4):''),budget:numberOrNull(p[GOAL_FIELDS.budget]?.number),type:readSelect(p[GOAL_FIELDS.type]),actual:numberOrNull(p[GOAL_FIELDS.actual]?.number),note:readPlain(p[GOAL_FIELDS.note]??p['备注']),order:numberOrNull(p[ORDER_FIELD]?.number)};}
-function asPain(page,idByPage){const p=page.properties||{};const relation=p[PAIN_FIELDS.relation];const related=(relation?.relation||[]).map(x=>idByPage[x.id]).filter(Boolean);const listed=readPlain(p[PAIN_FIELDS.links]).split(/[，,\s]+/).filter(x=>/^G00[123]-\d{2,}$/.test(x));const tierName=readSelect(p[PAIN_FIELDS.tier]);const tier=Object.keys(TIER_NAMES).find(x=>TIER_NAMES[x]===tierName)||(tierName.startsWith(CATEGORY_PREFIX)?tierName:'L3');return {id:readPlain(p[PAIN_FIELDS.id]),pageId:page.id,name:readPlain(p[PAIN_FIELDS.name]),tier,note:readPlain(p[PAIN_FIELDS.note]),order:numberOrNull(p[ORDER_FIELD]?.number),links:[...new Set(Array.isArray(relation?.relation)?related:listed)]};}
+function asGoal(page){const p=page.properties||{};const code=readPlain(p[GOAL_FIELDS.id]).trim();return {id:code||page.id,pageId:page.id,name:readPlain(p[GOAL_FIELDS.name]),parent:readPlain(p[GOAL_FIELDS.parent]),branch:readSelect(p[GOAL_FIELDS.branch])||(GOAL_CODE.test(code)?code.slice(0,4):''),budget:numberOrNull(p[GOAL_FIELDS.budget]?.number),type:readSelect(p[GOAL_FIELDS.type]),actual:numberOrNull(p[GOAL_FIELDS.actual]?.number),note:readPlain(p[GOAL_FIELDS.note]??p['说明'])};}
+function asPain(page,idByPage){const p=page.properties||{};const relation=p[PAIN_FIELDS.relation];const related=(relation?.relation||[]).map(x=>idByPage[x.id]).filter(Boolean);const listed=readPlain(p[PAIN_FIELDS.links]).split(/[，,\s]+/).filter(x=>/^G00[123]-\d{2,}$/.test(x));const tierName=readSelect(p[PAIN_FIELDS.tier]);const tier=Object.keys(TIER_NAMES).find(x=>TIER_NAMES[x]===tierName)||(tierName.startsWith(CATEGORY_PREFIX)?tierName:'L3');return {id:readPlain(p[PAIN_FIELDS.id]),pageId:page.id,name:readPlain(p[PAIN_FIELDS.name]),tier,note:readPlain(p[PAIN_FIELDS.note]),links:[...new Set(Array.isArray(relation?.relation)?related:listed)]};}
 async function state(env){
   const [goalPages,painPages]=await Promise.all([queryAll(env,env.NOTION_GOALS_SOURCE_ID),queryAll(env,env.NOTION_PAINS_SOURCE_ID)]);
   const rootPage=goalPages.find(page=>readPlain(page.properties?.[GOAL_FIELDS.id])===CATEGORY_PREFIX+GOAL_ROOT);
   const goalRoot={id:GOAL_ROOT,name:readPlain(rootPage?.properties?.[GOAL_FIELDS.name]).trim()||'无邪人生目标树',pageId:rootPage?.id};
   const hierarchy={goals:categoriesFromPages('goals',goalPages),pains:categoriesFromPages('pains',painPages)};
   const goals=goalPages.map(asGoal).filter(g=>GOAL_CODE.test(g.id)||(g.id===g.pageId&&g.name.trim()))
-    .map(goal=>({...goal,category:goalCategory(goal,hierarchy.goals)})).sort(compareRows);
+    .map(goal=>({...goal,category:goalCategory(goal,hierarchy.goals)})).sort(compareGoals);
   const byId=Object.fromEntries(goals.map(g=>[g.pageId,g.id]));
   const pains=painPages.map(p=>asPain(p,byId)).filter(p=>/^P\d{3,}$/.test(p.id)).map(pain=>{
     const category=pain.tier.startsWith(CATEGORY_PREFIX)?pain.tier.slice(CATEGORY_PREFIX.length):pain.tier;
     return {...pain,category:hierarchy.pains.some(node=>node.id===category)?category:'P1'};
-  }).sort(compareRows);
+  }).sort((a,b)=>a.id.localeCompare(b.id,'en',{numeric:true})||a.pageId.localeCompare(b.pageId,'en'));
   return {ok:true,version:'V2.0.3',goals,pains,hierarchy,goalRoot,summary:{goalCount:goals.length,painCount:pains.length,consumption:goals.filter(x=>x.branch==='G002').reduce((a,x)=>a+(x.budget||0),0),investment:goals.filter(x=>x.branch==='G003').reduce((a,x)=>a+(x.budget||0),0)}};
 }
-function compareRows(a,b){
-  const left=a.order??Infinity,right=b.order??Infinity;
-  return (left===right?0:left-right)||Number(a.id===a.pageId)-Number(b.id===b.pageId)||
-    a.id.localeCompare(b.id,'en')||a.pageId.localeCompare(b.pageId,'en');
-}
-function orderBetween(previous,next){
-  if(!previous)return next?.order==null?ORDER_STEP:next.order-ORDER_STEP;
-  if(previous.order==null)return null;
-  if(!next||next.order==null)return previous.order+ORDER_STEP;
-  return previous.order/2+next.order/2;
-}
-async function moveRow(env,rows,{pageId,anchorPageId,side}){
-  if(!['before','after'].includes(side)||typeof pageId!=='string'||typeof anchorPageId!=='string'||pageId===anchorPageId){
-    throw Object.assign(new Error('排序请求无效'),{status:400});
-  }
-  const row=rows.find(item=>item.pageId===pageId);
-  const other=rows.filter(item=>item!==row);
-  const anchor=other.findIndex(item=>item.pageId===anchorPageId);
-  if(!row||anchor<0)throw Object.assign(new Error('条目已变化，请刷新后再排序'),{status:409});
-  const index=anchor+Number(side==='after');
-  if(rows.indexOf(row)===index)return;
-  const previous=other[index-1],next=other[index];
-  const write=async(item,order)=>notion(env,'/pages/'+item.pageId,{method:'PATCH',body:{properties:{[ORDER_FIELD]:{number:order}}}});
-  let order=orderBetween(previous,next);
-  const valid=()=>Number.isFinite(order)&&order>(previous?.order??-Infinity)&&order<(next?.order??Infinity);
-  if(!valid()){
-    // Preserve the visible order while opening gaps, even if a write must be retried.
-    const assigned=rows.filter(item=>item.order!==null);
-    const base=Math.max(0,assigned.at(-1)?.order??0)+ORDER_STEP;
-    if(base>Number.MAX_SAFE_INTEGER-ORDER_STEP*(rows.length+1)){
-      throw Object.assign(new Error('排列顺序数字过大，请在 Notion 中调小后再拖动'),{status:409});
-    }
-    for(let i=assigned.length-1;i>=0;i--){
-      const value=base+i*ORDER_STEP;
-      await write(assigned[i],value);
-      assigned[i].order=value;
-    }
-    // Blank ranks are always at the end. Fill only the prefix needed for this move.
-    const through=Math.max(rows.indexOf(previous),rows.indexOf(next));
-    for(let i=assigned.length;i<=through;i++){
-      if(rows[i]===row)continue;
-      const value=base+i*ORDER_STEP;
-      await write(rows[i],value);
-      rows[i].order=value;
-    }
-    order=orderBetween(previous,next);
-  }
-  await write(row,order);
+function compareGoals(a,b){
+  const left=a.budget,right=b.budget;
+  return Number(right!==null)-Number(left!==null)||(right??0)-(left??0)||
+    Number(a.id===a.pageId)-Number(b.id===b.pageId)||a.id.localeCompare(b.id,'en',{numeric:true})||a.pageId.localeCompare(b.pageId,'en');
 }
 function nextGoalCode(branch,arr){const n=arr.filter(x=>x.branch===branch&&GOAL_CODE.test(x.id)).reduce((max,x)=>Math.max(max,Number(x.id.split('-').at(-1))||0),0)+1;return branch+'-'+String(n).padStart(2,'0');}
 function nextPainCode(arr){const n=arr.reduce((max,x)=>Math.max(max,Number(x.id.slice(1))||0),0)+1;return 'P'+String(n).padStart(3,'0');}
@@ -384,12 +338,6 @@ async function api(request,env,url){
         await changeCategory(env,kind,id,method,data,await state(env));
         return json({ok:true},method==='POST'?201:200);
       }
-    }
-    const orderMatch=path.match(/^\/api\/(goals|pains)\/order$/);
-    if(method==='PATCH'&&orderMatch){
-      const data=await bodyJson(request),current=await state(env);
-      await moveRow(env,current[orderMatch[1]],data);
-      return json({ok:true});
     }
     if(method==='POST'&&path==='/api/goals'){
       const data=await bodyJson(request),current=await state(env);

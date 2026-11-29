@@ -1,6 +1,6 @@
 # 无邪人生目标树｜唯一正式源码 V2.0.3
 
-**当前源码基线为 GitHub `main`。PRD 1.1 记录了 V2.0.3 第 29 次部署的布局与交互。** [部署记录](https://github.com/19375395549/wuxie-life-atlas/actions/runs/46024775556)
+**当前源码基线为 GitHub `main`。PRD 1.2 在第 29 次部署的布局基线上补充了按预算金额自动排序及星图金额层级规则。** [第 29 次部署记录](https://github.com/19375395549/wuxie-life-atlas/actions/runs/46024775556)
 
 本仓库的 **V2.0.3** 从用户确认已部署的 V2.0.2 源码增量演进。原有目标/痛点卡片的增删查改、Notion 写入、消费预算和工资推演、PWA 图标与 Android 关联文件全部保留，并补充 Notion → 网页刷新逻辑。
 
@@ -66,7 +66,7 @@ GitHub 仓库 → Settings → Secrets and variables → Actions → New reposit
 
 ## 产品需求文档
 
-- [PRD 1.1（Markdown）](PRD.md) 用于日常编辑和 Git 差异审阅。
-- [PRD 1.1（Word）](PRD.docx) 与 Markdown 内容同步，便于阅读和分享。
+- [PRD 1.2（Markdown）](PRD.md) 用于日常编辑和 Git 差异审阅。
+- [PRD 1.2（Word）](PRD.docx) 与 Markdown 内容同步，便于阅读和分享。
 
 第 00 节记录第 29 次部署的页面布局、星图多级浏览、分类管理和痛点金字塔。

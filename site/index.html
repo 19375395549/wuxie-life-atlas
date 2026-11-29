@@ -56,14 +56,6 @@ if (readOnlyView) document.documentElement.dataset.readOnly = '';
 #goal-tree-manager{margin:12px 0}
 #goal-tree-manager .row{margin:8px 0}
 #goal-root-rename{text-align:left;overflow-wrap:anywhere}
-.sort-card{display:flex;min-width:0}
-.sort-card>.item{flex:1;min-width:0}
-.sort-grip{flex:0 0 auto;margin-left:4px;padding:0 7px;color:#a0bac8;font-size:18px;cursor:grab;touch-action:none}
-.sort-grip:active{cursor:grabbing}
-.sort-card.moving{opacity:.55}
-.sort-card.drop-before{box-shadow:0 -3px #9ae8d8}
-.sort-card.drop-after{box-shadow:0 3px #9ae8d8}
-.sort-feedback:not(:empty){display:block;margin-top:5px}
 #goal-category-list{padding-inline-start:1.25rem;margin:0;max-height:230px;overflow:auto}
 #goal-category-list ul{padding-inline-start:clamp(.65rem,2vw,1.1rem)}
 #goal-category-list li{margin:4px 0}
@@ -90,11 +82,11 @@ if (readOnlyView) document.documentElement.dataset.readOnly = '';
     </div><div id="pain-category-path" class="row"></div><div id="pain-category-layers" class="row"></div></div>
     <div class="pain-detail" id="pain-detail" aria-live="polite"></div>
   </div>
-  <div class="subheader"><div class="row between"><b>痛点登记簿</b><small id="pain-matches"></small></div><div class="row"><input id="pain-q" placeholder="搜索痛点编号、名称或对应目标" aria-label="搜索痛点"><button id="clear-pain-filter">清除筛选</button></div><small id="pains-sort-feedback" class="sort-feedback" role="status"></small><div id="pain-register" class="pain-register"></div></div>
+  <div class="subheader"><div class="row between"><b>痛点登记簿</b><small id="pain-matches"></small></div><div class="row"><input id="pain-q" placeholder="搜索痛点编号、名称或对应目标" aria-label="搜索痛点"><button id="clear-pain-filter">清除筛选</button></div><div id="pain-register" class="pain-register"></div></div>
   <details id="pain-entry" data-entry><summary>＋ 继续登记痛点</summary><form id="pain-add-form" class="form-grid" novalidate><label>痛点名称<input id="new-pain-name" required maxlength="100" placeholder="填写真实需要解决的问题"></label><label>所属分类<select id="new-pain-tier"><option value="L0">P0 生存保障</option><option value="L1">P1 经济与职业安全</option><option value="L2">P2 健康与生活</option><option value="L3">P3 资源与跨境能力</option><option value="L4">P4 情感与关系</option><option value="L5">P5 发展与商业</option></select></label><label>补充说明（选填）<input id="new-pain-note" maxlength="230" placeholder="具体场景、影响等"></label><button class="primary" type="button" id="confirm-pain-add">确认登记痛点</button></form><div class="entry-error" id="pain-entry-feedback" role="status" aria-live="polite"></div></details>
 </section>
-<div class="layout"><section class="stage"><div class="toolbar"><b>目标星图</b><button id="home">总览</button><button id="back">上一级</button><div class="tools"><button id="minus" aria-label="缩小">−</button><button id="plus" aria-label="放大">＋</button><button id="reset">复位视角</button><button id="toggle-orbit" type="button">暂停旋转</button></div></div><div id="scene"><canvas aria-label="三维目标树，可用右侧节点列表浏览相同内容"></canvas></div><div class="caption">拖动旋转 · 滚轮缩放 · 点击节点进入下一层　｜　大小和距离不代表金额</div></section><aside id="detail"></aside></div>
-<section class="panel"><details open><summary>目标登记簿 <small id="goal-count-note">　GOAL INDEX / 30</small></summary><div class="row"><input id="q" aria-label="搜索目标" placeholder="搜索编号或目标名称"><select id="filter" aria-label="按分支筛选"><option value="">全部分支</option><option>G001</option><option>G002</option><option>G003</option></select><small id="matches"></small></div><small id="goals-sort-feedback" class="sort-feedback" role="status"></small><div id="register" class="register"></div>
+<div class="layout"><section class="stage"><div class="toolbar"><b>目标星图</b><button id="home">总览</button><button id="back">上一级</button><div class="tools"><button id="minus" aria-label="缩小">−</button><button id="plus" aria-label="放大">＋</button><button id="reset">复位视角</button><button id="toggle-orbit" type="button">暂停旋转</button></div></div><div id="scene"><canvas aria-label="三维目标树，可用右侧节点列表浏览相同内容"></canvas></div><div class="caption">拖动旋转 · 滚轮缩放 · 点击节点进入下一层　｜　预算越大，球体越大、越靠近中心；未填预算位于最外层</div></section><aside id="detail"></aside></div>
+<section class="panel"><details open><summary>目标登记簿 <small id="goal-count-note">　GOAL INDEX / 30</small></summary><div class="row"><input id="q" aria-label="搜索目标" placeholder="搜索编号或目标名称"><select id="filter" aria-label="按分支筛选"><option value="">全部分支</option><option>G001</option><option>G002</option><option>G003</option></select><small id="matches"></small></div><div id="register" class="register"></div>
 <details id="goal-tree-manager" class="subheader editor-only">
  <summary>管理目标树分类</summary>
  <div class="row">
@@ -144,7 +136,6 @@ if (readOnlyView) document.documentElement.dataset.readOnly = '';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const el=id=>document.getElementById(id), money=value=>'¥'+value.toLocaleString('zh-CN',{maximumFractionDigits:2}), nodes=new Map(), goals=[];
 function add(id,name,parent,budget,note,measure){let node={id,name,parent,budget,note,measure,children:[]};nodes.set(id,node);if(parent)nodes.get(parent).children.push(node);if(measure)goals.push(node);return node}
 const defaultGoalRootName=el('atlas-title').textContent;
-let sortable=false,sortDrag=null;
 const root=add('V1.8',defaultGoalRootName,null,null,'原有 30 项具体目标继续保留，可新增目标，并用痛点金字塔关联。');
 add('G001','现金财富积累目标',root.id,null,'一个现金目标，七个递进里程碑；里程碑金额不能相加。');add('G002','生活物质与消费目标',root.id,8168716,'B001 消费登记共 26 项；不含温饱备用金及投资本金。');add('G003','投资资产目标',root.id,30000,'3 项目标本金，不是持仓市值或收益。');
 add('G001-01','现金财富增长','G001',1e9,'1,000 元是规划起点，不是已核实余额。按当前净现金核对各阶段。','当前可支配净现金');
@@ -169,34 +160,22 @@ function detail(){const n=selected, actual=records[n.id],crumb=[];let ancestor=n
  side.innerHTML+=`<p>${comparison}${actual===undefined?'':' · 实际金额 '+money(actual)}</p>`;
 }
 if(n.id.startsWith('M')){const balance=records['G001-01'];side.insertAdjacentHTML('beforeend',`<p>实际状态：${balance===undefined?'待确认':balance>=n.budget?'已达门槛':'未达门槛'}</p>`)}if(n.children.length){side.insertAdjacentHTML('beforeend',`<h3>下一级 <small> / ${n.children.length}</small></h3><div id="children"></div>`);n.children.forEach(child=>el('children').append(button(child.id+'　'+child.name+'　›',()=>route(child.id))))}el('back').disabled=!n.parent}
-function sortableCard(item,kind,id,name){
- if(!sortable||readOnlyView)return item;
- const wrapper=document.createElement('div');
- wrapper.className='sort-card';
- wrapper.dataset.id=id;
- const grip=button('⠿',null);
- grip.type='button';
- grip.className='sort-grip';
- grip.title='拖动排序，或按方向键移动';
- grip.setAttribute('aria-label','调整「'+name+'」的顺序');
- grip.onpointerdown=event=>startSortDrag(event,kind,wrapper);
- grip.onkeydown=event=>{
-   const offset={ArrowUp:-1,ArrowLeft:-1,ArrowDown:1,ArrowRight:1}[event.key];
-   if(!offset)return;
-   event.preventDefault();
-   const anchor=offset<0?wrapper.previousElementSibling:wrapper.nextElementSibling;
-   if(anchor)sortCard(kind,wrapper,anchor,offset<0?'before':'after',true);
- };
- wrapper.append(item,grip);
- return wrapper;
-}
-function register(){const query=el('q').value.trim().toLowerCase();const matches=goals.filter(n=>(!el('filter').value||(n.branch??n.id.slice(0,4))===el('filter').value)&&(n.id+n.name).toLowerCase().includes(query));el('matches').textContent=matches.length+' 项';el('register').replaceChildren(...matches.map(n=>{const item=button('',()=>editRegisteredGoal(n.id));item.className='item';item.innerHTML=`<span><code>${n.id.length===36?'未编号':n.id}</code><br>${esc(n.name)}</span><small>${records[n.id]===undefined?'待确认':money(records[n.id])}</small>`;return sortableCard(item,'goals',n.id,n.name)}));if(!matches.length)el('register').textContent='没有匹配的目标。'}
+function budgetOrder(left,right){const a=left.budget,b=right.budget;return Number(b!=null)-Number(a!=null)||(b??0)-(a??0)||left.id.localeCompare(right.id,'en',{numeric:true})}
+function register(){const query=el('q').value.trim().toLowerCase();const matches=goals.filter(n=>(!el('filter').value||(n.branch??n.id.slice(0,4))===el('filter').value)&&(n.id+n.name).toLowerCase().includes(query)).sort(budgetOrder);el('matches').textContent=matches.length+' 项 · 按预算从高到低';el('register').replaceChildren(...matches.map(n=>{const item=button('',()=>editRegisteredGoal(n.id));item.className='item';item.innerHTML=`<span><code>${n.id.length===36?'未编号':n.id}</code><br>${esc(n.name)}</span><small>${n.budget==null?'预算待填写':money(n.budget)}</small>`;return item}));if(!matches.length)el('register').textContent='没有匹配的目标。'}
 function refresh(){el('count').textContent=Object.keys(records).length+' / '+goals.length;detail();register();draw()}
 function simulate(){const salary=el('salary').valueAsNumber;el('scenario').textContent=Number.isFinite(salary)&&salary>=0?`每月仅扣消费后：${money(salary-8168716/720)}　｜　60 年扣除消费及投资本金后：${money(salary*720-8198716)}　｜　再预留温饱备用金后：${money(salary*720-8361716)}`:'请输入非负月薪。'}el('salary').oninput=simulate;simulate();el('filter').onchange=register;el('q').oninput=register;el('home').onclick=()=>route(root.id);el('back').onclick=()=>selected.parent&&route(selected.parent);
 el('exporter').onclick=()=>{const anchor=document.createElement('a');const url=URL.createObjectURL(new Blob([JSON.stringify({version:'V1.7',records},null,2)],{type:'application/json'}));anchor.href=url;anchor.download='无邪目标树-V1.7-实际记录.json';anchor.click();setTimeout(()=>URL.revokeObjectURL(url),2000)};el('importer').onclick=()=>el('file').click();el('file').onchange=async()=>{try{const file=el('file').files[0];if(!file)return;if(file.size>100000)throw Error();const data=JSON.parse(await file.text());if(data.version!=='V1.7'||!data.records||typeof data.records!=='object'||Array.isArray(data.records)||Object.entries(data.records).some(([id,val])=>!valid(id,val)))throw Error();if(Object.keys(data.records).some(id=>id in records&&records[id]!==data.records[id])&&!confirm('备份含不同的实际值，要覆盖这些同编号记录吗？'))return;Object.assign(records,data.records);save()}catch{el('msg').textContent='无法读取备份：请使用 V1.7 导出的有效记录。'}finally{el('file').value=''}};
 const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),palette=['#81e5c4','#f2b978','#91b1ff'];function color(n){let top=n;while(top.parent&&top.parent!==root.id)top=nodes.get(top.parent);return palette[root.children.indexOf(top)]||'#d7f9eb'}
+function visualBudget(node,seen=new Set()){
+ if(!node||seen.has(node.id))return null;
+ if(Number.isFinite(node.budget)&&node.budget>=0)return node.budget;
+ seen.add(node.id);
+ const values=(node.children||[]).map(child=>visualBudget(child,seen)).filter(Number.isFinite);
+ seen.delete(node.id);
+ return values.length?values.reduce((sum,value)=>sum+value,0):null;
+}
 function draw(){const width=canvas.clientWidth,height=canvas.clientHeight,dpr=Math.min(devicePixelRatio||1,2);if(canvas.width!==Math.round(width*dpr)||canvas.height!==Math.round(height*dpr)){canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr)}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);const size=Math.min(width*.45,height*.72)*zoom;function project(x,y,z){const xx=x*Math.cos(yaw)+z*Math.sin(yaw),zz=z*Math.cos(yaw)-x*Math.sin(yaw),yy=y*Math.cos(pitch)-zz*Math.sin(pitch),depth=zz*Math.cos(pitch)+y*Math.sin(pitch),scale=3.5/(3.5-depth);return {x:width*.5+xx*size*scale,y:height*.48+yy*size*scale,z:depth,scale}}function path(points,stroke,line=1){ctx.beginPath();points.forEach((p,index)=>index?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle=stroke;ctx.lineWidth=line;ctx.stroke()}function ring(radius,tilt,shade){const points=[];for(let step=0;step<=128;step++){const theta=step*2*Math.PI/128;points.push(project(radius*Math.cos(theta),radius*Math.sin(theta)*Math.sin(tilt),radius*Math.sin(theta)*Math.cos(tilt)))}path(points,shade)}
-for(let i=0;i<100;i++){const x=((i*947)%997)/997*width,y=((i*613)%991)/991*height;ctx.fillStyle=i%7===0?'#7796ab':'#344456';ctx.fillRect(x,y,i%7===0?1.4:1,1)}ring(.97,.44,'#344957');ring(1.01,.44,'#253749');ring(.57,.44,'#273d49');const points=[],origin=project(0,0,0);points.push({...origin,n:focus,r:focus===root?29:20,central:true});const children=focus.children,total=children.length;children.forEach((child,index)=>{let theta=(index/total)*2*Math.PI-Math.PI/2;let x,y,z;if(total===1){x=.60;y=-.18;z=.23}else if(total<=8){x=Math.cos(theta)*.84;y=Math.sin(theta)*.48;z=Math.sin(theta+.55)*.36}else{const col=index%4,row=Math.floor(index/4);x=(col-1.5)*.49;y=(row-1.5)*.30;z=Math.sin(index*1.8)*.18+.02}const p=project(x,y,z);path([origin,p],color(child)+'70',1.25);points.push({...p,n:child,r:total>8?6:focus===root?15:10,central:false});if(focus===root){for(let k=0;k<child.children.length;k++){const a=(k/(child.children.length||1))*Math.PI*2+.7;const s=project(x+Math.cos(a)*.18,y+Math.sin(a)*.095,z+.14*Math.sin(a));path([p,s],color(child)+'44');ctx.fillStyle=color(child)+'aa';ctx.beginPath();ctx.arc(s.x,s.y,2.4,0,7);ctx.fill()}}});hits=[];const labels=[],mobile=width<500;points.sort((left,right)=>left.z-right.z);for(const p of points){const c=color(p.n),r=p.r*Math.min(1.3,Math.max(.76,p.scale))*Math.min(1,zoom);let glow=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,r*2.8);glow.addColorStop(0,c+'65');glow.addColorStop(1,c+'00');ctx.fillStyle=glow;ctx.fillRect(p.x-r*2.8,p.y-r*2.8,r*5.6,r*5.6);let sphere=ctx.createRadialGradient(p.x-r*.34,p.y-r*.38,0,p.x,p.y,r);sphere.addColorStop(0,'#f1fffb');sphere.addColorStop(.35,c);sphere.addColorStop(1,'#263c4d');ctx.fillStyle=sphere;ctx.beginPath();ctx.arc(p.x,p.y,r,0,2*Math.PI);ctx.fill();if(p.central||selected===p.n){ctx.strokeStyle=c+'99';ctx.beginPath();ctx.ellipse(p.x,p.y,r*1.44,r*.55,-.4,0,2*Math.PI);ctx.stroke()}hits.push({...p,r:Math.max(15,r+4)});labels.push({...p,r,c})}
+for(let i=0;i<100;i++){const x=((i*947)%997)/997*width,y=((i*613)%991)/991*height;ctx.fillStyle=i%7===0?'#7796ab':'#344456';ctx.fillRect(x,y,i%7===0?1.4:1,1)}ring(.97,.44,'#344957');ring(1.01,.44,'#253749');ring(.57,.44,'#273d49');const points=[],origin=project(0,0,0);points.push({...origin,n:focus,r:focus===root?29:22,central:true});const children=[...focus.children].sort(budgetOrder),total=children.length;const childBudgets=children.map(child=>visualBudget(child)),logs=childBudgets.filter(Number.isFinite).map(value=>Math.log1p(value)),minLog=logs.length?Math.min(...logs):0,maxLog=logs.length?Math.max(...logs):1,spread=Math.max(.0001,maxLog-minLog);children.forEach((child,index)=>{const amount=childBudgets[index],score=Number.isFinite(amount)?(logs.length===1?.68:(Math.log1p(amount)-minLog)/spread):0;const theta=index*2.399963229728653-Math.PI/2,distance=.94-score*.48,x=Math.cos(theta)*distance,y=Math.sin(theta)*distance*.58,z=(score-.5)*.22+Math.sin(theta*1.7)*.10,p=project(x,y,z),radius=(total>12?6.5:9)+score*(total>12?10:13)+(child.categoryNode?2:0);path([origin,p],color(child)+(score>.66?'99':'60'),.9+score*.9);points.push({...p,n:child,r:radius,central:false,amount,score});if(focus===root){const preview=[...child.children].sort(budgetOrder).slice(0,18);for(let k=0;k<preview.length;k++){const previewBudget=visualBudget(preview[k]),previewScore=Number.isFinite(previewBudget)&&maxLog>0?Math.min(1,Math.log1p(previewBudget)/maxLog):0,a=k*2.399963229728653+.7,offset=.13+previewScore*.06,s=project(x+Math.cos(a)*offset,y+Math.sin(a)*offset*.55,z+.08*Math.sin(a));path([p,s],color(child)+'35');ctx.fillStyle=color(child)+'aa';ctx.beginPath();ctx.arc(s.x,s.y,1.8+previewScore*1.8,0,7);ctx.fill()}}});hits=[];const labels=[],mobile=width<500;points.sort((left,right)=>left.z-right.z);for(const p of points){const c=color(p.n),r=p.r*Math.min(1.3,Math.max(.76,p.scale))*Math.min(1,zoom);let glow=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,r*2.8);glow.addColorStop(0,c+'65');glow.addColorStop(1,c+'00');ctx.fillStyle=glow;ctx.fillRect(p.x-r*2.8,p.y-r*2.8,r*5.6,r*5.6);let sphere=ctx.createRadialGradient(p.x-r*.34,p.y-r*.38,0,p.x,p.y,r);sphere.addColorStop(0,'#f1fffb');sphere.addColorStop(.35,c);sphere.addColorStop(1,'#263c4d');ctx.fillStyle=sphere;ctx.beginPath();ctx.arc(p.x,p.y,r,0,2*Math.PI);ctx.fill();if(p.central||selected===p.n){ctx.strokeStyle=c+'99';ctx.beginPath();ctx.ellipse(p.x,p.y,r*1.44,r*.55,-.4,0,2*Math.PI);ctx.stroke()}hits.push({...p,r:Math.max(15,r+4)});labels.push({...p,r,c})}
 const occupied=[];for(const p of labels.sort((a,b)=>Number(b.n===selected)-Number(a.n===selected)||Number(b.central)-Number(a.central))){const short={'G001':'现金财富积累','G002':'生活物质与消费','G003':'投资资产','A':'温饱保障 · P0','B':'房产交通与数码','C':'健康与运动','D':'软件及数字服务'};let title=p.n.categoryNode?p.n.name:short[p.n.id]||p.n.name;ctx.font=`${p.central?'600':'500'} ${mobile?11:13}px system-ui`;
 const labelLimit=Math.max(24,width-20);
 if(ctx.measureText(title).width>labelLimit){
@@ -331,7 +310,7 @@ function renderPyramid(){
 function renderPainDetail(){const p=painById(painFocus);if(!p){el('pain-detail').textContent='请选择痛点';return}const linked=linkedIds(p);const box=el('pain-detail');box.innerHTML='<small class="section-kicker">PAIN INSPECTOR / '+esc(p.id)+'</small><h3>'+esc(p.name)+'</h3><p class="tiny">'+esc(tierName(p.tier))+'</p><p>'+esc(p.note||'具体情况待补充。')+'</p><h3>对应目标</h3><div class="mapped" id="mapped-goals"></div><div class="map-add"><select id="pain-select-goal" aria-label="选择要关联的目标"><option value="">选择已有目标…</option></select><button type="button" class="primary" id="pain-link">关联目标</button></div><p class="tiny">不能直接对应的痛点，先保留“待登记目标”；新增目标后再关联。关联不等于已经解决。</p>';
 const area=el('mapped-goals');if(!linked.length)area.innerHTML='<span class="tiny">待登记对应目标</span>';else for(const id of linked){let b=document.createElement('button');b.className='chip';b.textContent=id+' · '+nodes.get(id).name;b.title='点击查看对应目标';b.onclick=()=>route(id);area.append(b)}
 const opts=el('pain-select-goal');for(const goal of goals){const opt=document.createElement('option');opt.value=goal.id;opt.textContent=goal.id+' · '+goal.name;opts.append(opt)}el('pain-link').onclick=()=>{const id=opts.value;if(!id||linked.includes(id))return;const arr=Array.isArray(painLinks[p.id])?painLinks[p.id]:[];painLinks[p.id]=[...new Set([...arr,id])];persistV18(linksKey,painLinks);renderPain()}}
-function renderPainRegister(){let query=el('pain-q').value.trim().toLowerCase();const items=allPains().filter(p=>(painTierFilter===null||belongsToPainCategory(p.tier,painTierFilter))&&[p.id,p.name,...linkedIds(p)].join(' ').toLowerCase().includes(query));el('pain-count-note').textContent=allPains().length+' 个痛点';el('pain-matches').textContent='匹配 '+items.length+' 项';const target=el('pain-register');target.replaceChildren();for(const p of items){const b=document.createElement('button');b.className='item pain-item'+(painFocus===p.id?' active-pain':'');b.innerHTML='<small>'+esc(p.id)+' / '+esc(tierName(p.tier))+'</small><strong>'+esc(p.name)+'</strong><span class="tag">'+(linkedIds(p).length?linkedIds(p).map(esc).join('、'):'待登记对应目标')+'</span>';b.onclick=()=>{painFocus=p.id;renderPain();openRecordEditor('pains',p.id)};target.append(sortableCard(b,'pains',p.id,p.name))}if(!items.length)target.textContent='没有匹配的痛点。'}
+function renderPainRegister(){let query=el('pain-q').value.trim().toLowerCase();const items=allPains().filter(p=>(painTierFilter===null||belongsToPainCategory(p.tier,painTierFilter))&&[p.id,p.name,...linkedIds(p)].join(' ').toLowerCase().includes(query)).sort((a,b)=>a.id.localeCompare(b.id,'en',{numeric:true}));el('pain-count-note').textContent=allPains().length+' 个痛点';el('pain-matches').textContent='匹配 '+items.length+' 项';const target=el('pain-register');target.replaceChildren();for(const p of items){const b=document.createElement('button');b.className='item pain-item'+(painFocus===p.id?' active-pain':'');b.innerHTML='<small>'+esc(p.id)+' / '+esc(tierName(p.tier))+'</small><strong>'+esc(p.name)+'</strong><span class="tag">'+(linkedIds(p).length?linkedIds(p).map(esc).join('、'):'待登记对应目标')+'</span>';b.onclick=()=>{painFocus=p.id;renderPain();openRecordEditor('pains',p.id)};target.append(b)}if(!items.length)target.textContent='没有匹配的痛点。'}
 function renderPain(){
  const eligible=pain=>painTierFilter===null||belongsToPainCategory(pain.tier,painTierFilter);
  if(!allPains().some(pain=>pain.id===painFocus&&eligible(pain)))painFocus=allPains().find(eligible)?.id??null;
@@ -539,7 +518,6 @@ async function loadCloud(){
  // 只有拿到有效云端快照后才开始更新视图，杜绝把网络故障误当成空数据。
  if(!Array.isArray(data.goals)||!Array.isArray(data.pains)||!data.summary)throw Error('Notion 返回数据结构不完整');
  cloudSnapshot=data;
- sortable=true;
  root.name=data.goalRoot?.name||defaultGoalRootName;
  el('atlas-title').textContent=root.name;
  el('goal-tree-name').textContent=root.name;
@@ -586,8 +564,7 @@ async function loadCloud(){
      milestones.forEach((name,index)=>add('M0'+(index+1),name,'G001-01',10**(index+3),'同一现金目标的阶段门槛；不重复计算本金。'));
    }
  }
- const goalOrder=new Map(data.goals.map(({id},index)=>[id,index]));
- goals.sort((left,right)=>goalOrder.get(left.id)-goalOrder.get(right.id));
+ goals.sort(budgetOrder);
  // 汇总完全使用 Notion 返回值，不使用 HTML 中的旧静态预算。
  allBudget=()=>cloudSnapshot.summary.consumption;
  allInvestment=()=>cloudSnapshot.summary.investment;
@@ -611,69 +588,6 @@ async function loadCloud(){
  blockActions(cloudBusy);
  cloudStatus('✓ 已连接 Notion 云端数据库　｜　'+data.summary.goalCount+'项目标　·　'+data.summary.painCount+'条痛点　｜　上次同步成功');
  return data;
-}
-function startSortDrag(event,kind,card){
- if(event.button!==0||!cloudReady||cloudBusy||cloudSyncing||sortDrag)return;
- event.preventDefault();
- const grip=event.currentTarget,list=card.parentElement;
- grip.setPointerCapture(event.pointerId);
- card.classList.add('moving');
- const drag={target:null,side:null,x:event.clientX,y:event.clientY,frame:0};
- sortDrag=drag;
- function markTarget(){
-   drag.target?.classList.remove('drop-before','drop-after');
-   const target=document.elementFromPoint(drag.x,drag.y)?.closest('.sort-card');
-   drag.target=target!==card&&target?.parentElement===list?target:null;
-   if(!drag.target)return;
-   drag.side=card.compareDocumentPosition(target)&Node.DOCUMENT_POSITION_FOLLOWING?'after':'before';
-   target.classList.add('drop-'+drag.side);
- }
- function scrollDuringDrag(){
-   if(sortDrag!==drag)return;
-   const bounds=list.getBoundingClientRect(),edge=28;
-   if(drag.y<bounds.top+edge&&drag.y>=bounds.top-edge)list.scrollTop-=9;
-   if(drag.y>bounds.bottom-edge&&drag.y<=bounds.bottom+edge)list.scrollTop+=9;
-   if(drag.y<edge)window.scrollBy(0,-10);
-   if(drag.y>innerHeight-edge)window.scrollBy(0,10);
-   markTarget();
-   drag.frame=requestAnimationFrame(scrollDuringDrag);
- }
- function move(pointer){
-   if(pointer.pointerId!==event.pointerId)return;
-   [drag.x,drag.y]=[pointer.clientX,pointer.clientY];
-   markTarget();
- }
- function finish(pointer){
-   if(pointer.pointerId!==event.pointerId)return;
-   const drop=pointer.type==='pointerup';
-   if(drop)move(pointer);
-   sortDrag=null;
-   cancelAnimationFrame(drag.frame);
-   card.classList.remove('moving');
-   drag.target?.classList.remove('drop-before','drop-after');
-   grip.removeEventListener('pointermove',move);
-   for(const type of ['pointerup','pointercancel','lostpointercapture'])grip.removeEventListener(type,finish);
-   if(drop&&drag.target)sortCard(kind,card,drag.target,drag.side,false);
- }
- grip.addEventListener('pointermove',move);
- for(const type of ['pointerup','pointercancel','lostpointercapture'])grip.addEventListener(type,finish);
- drag.frame=requestAnimationFrame(scrollDuringDrag);
-}
-async function sortCard(kind,card,anchor,side,restoreFocus){
- if(readOnlyView||!cloudReady||cloudBusy||cloudSyncing)return;
- const rows=cloudSnapshot[kind];
- const pageId=rows.find(row=>row.id===card.dataset.id)?.pageId;
- const anchorPageId=rows.find(row=>row.id===anchor.dataset.id)?.pageId;
- if(!pageId||!anchorPageId)return;
- const list=card.parentElement,scrollTop=list.scrollTop;
- const feedback=el(kind+'-sort-feedback');
- feedback.textContent='正在保存顺序…';
- await withCloudSave(async()=>{
-   await cloudApi('/api/'+kind+'/order','PATCH',{pageId,anchorPageId,side});
-   return '顺序已同步到 Notion。';
- },feedback);
- list.scrollTop=scrollTop;
- if(restoreFocus)[...list.children].find(item=>item.dataset.id===card.dataset.id)?.querySelector('.sort-grip')?.focus();
 }
 async function withCloudSave(action,feedback){
  if(cloudBusy)return;
@@ -865,7 +779,7 @@ function openRecordEditor(kind,id){
 blockActions(true);
 // Notion 反向同步：手动刷新、切回网页、前台每60秒拉取。浏览器后台可暂停计时。
 async function syncFromNotion(source='manual'){
- if(cloudBusy||cloudSyncing||sortDrag)return;
+ if(cloudBusy||cloudSyncing)return;
  if(source!=='startup'&&source!=='manual'&&document.visibilityState!=='visible')return;
  // 不自动覆盖用户尚未保存的表单或弹窗输入。
  if(el('record-editor').open||categoryDialog.open){
