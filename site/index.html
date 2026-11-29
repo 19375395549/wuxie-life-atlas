@@ -83,7 +83,7 @@ if (readOnlyView) document.documentElement.dataset.readOnly = '';
     <div class="pain-detail" id="pain-detail" aria-live="polite"></div>
   </div>
   <div class="subheader"><div class="row between"><b>痛点登记簿</b><small id="pain-matches"></small></div><div class="row"><input id="pain-q" placeholder="搜索痛点、分类或对应目标名称" aria-label="搜索痛点"><button id="clear-pain-filter">清除筛选</button></div><div id="pain-register" class="pain-register"></div></div>
-  <details id="pain-entry" data-entry><summary>＋ 继续登记痛点</summary><form id="pain-add-form" class="form-grid" novalidate><label>痛点名称<input id="new-pain-name" required maxlength="100" placeholder="填写真实需要解决的问题"></label><label>所属分类<select id="new-pain-tier"><option value="L0">生存保障</option><option value="L1">经济与职业安全</option><option value="L2">健康与生活</option><option value="L3">资源与跨境能力</option><option value="L4">情感与关系</option><option value="L5">发展与商业</option></select></label><label>补充说明（选填）<input id="new-pain-note" maxlength="230" placeholder="具体场景、影响等"></label><button class="primary" type="button" id="confirm-pain-add">确认登记痛点</button></form><div class="entry-error" id="pain-entry-feedback" role="status" aria-live="polite"></div></details>
+  <details id="pain-entry" data-entry><summary>＋ 继续登记痛点</summary><form id="pain-add-form" class="form-grid" novalidate><label>痛点名称<input id="new-pain-name" required maxlength="100" placeholder="填写真实需要解决的问题"></label><label>所属分类<select id="new-pain-tier"><option value="P0">刚需</option><option value="P1">软需</option><option value="P2">无需</option></select></label><label>补充说明（选填）<input id="new-pain-note" maxlength="230" placeholder="具体场景、影响等"></label><button class="primary" type="button" id="confirm-pain-add">确认登记痛点</button></form><div class="entry-error" id="pain-entry-feedback" role="status" aria-live="polite"></div></details>
 </section>
 <div class="layout"><section class="stage"><div class="toolbar"><b>目标星图</b><button id="home">总览</button><button id="back">上一级</button><div class="tools"><button id="minus" aria-label="缩小">−</button><button id="plus" aria-label="放大">＋</button><button id="reset">复位视角</button><button id="toggle-orbit" type="button">暂停旋转</button></div></div><div id="scene"><canvas aria-label="三维目标树，可用右侧节点列表浏览相同内容"></canvas></div><div class="caption">拖动旋转 · 滚轮缩放 · 点击节点进入下一层　｜　预算越大，球体越大、越靠近中心；未填预算位于最外层</div></section><aside id="detail"></aside></div>
 <section class="panel"><details open><summary>目标登记簿 <small id="goal-count-note">　GOAL INDEX / 30</small></summary><div class="row"><input id="q" aria-label="搜索目标" placeholder="搜索目标名称或分类"><select id="filter" aria-label="按分类筛选"><option value="">全部分类</option><option value="G001">现金财富积累目标</option><option value="G002">生活物质与消费目标</option><option value="G003">投资资产目标</option></select><small id="matches"></small></div><div id="register" class="register"></div>
@@ -320,9 +320,17 @@ function renderPyramid(){
  }
  if(activeHierarchy)renderPainCategories();
 }
+function painLinkTargets(snapshot){
+ const list=snapshot?.linkTargets||snapshot?.goals||[];
+ return [...list].sort((a,b)=>Number(b.financeKind==='income')-Number(a.financeKind==='income')||Number(!!b.categoryTarget)-Number(!!a.categoryTarget)||a.name.localeCompare(b.name,'zh-CN'));
+}
+function painLinkLabel(goal){
+ const node=nodes.get(goal.id);
+ return (node?goalPath(node)+' › ':'')+goal.name+(goal.categoryTarget?'（分类）':'');
+}
 function renderPainDetail(){const p=painById(painFocus);if(!p){el('pain-detail').textContent='请选择痛点';return}const linked=linkedIds(p);const box=el('pain-detail');box.innerHTML='<small class="section-kicker">痛点详情</small><h3>'+esc(p.name)+'</h3><p class="tiny">'+esc(painPath(p.tier))+'</p><p>'+esc(p.note||'具体情况待补充。')+'</p><h3>对应目标</h3><div class="mapped" id="mapped-goals"></div><div class="map-add"><select id="pain-select-goal" aria-label="选择要关联的目标"><option value="">选择已有目标…</option></select><button type="button" class="primary" id="pain-link">关联目标</button></div><p class="tiny">不能直接对应的痛点，先保留“待登记目标”；新增目标后再关联。关联不等于已经解决。</p>';
 const area=el('mapped-goals');if(!linked.length)area.innerHTML='<span class="tiny">待登记对应目标</span>';else for(const id of linked){let b=document.createElement('button');b.className='chip';b.textContent=nodes.get(id).name;b.title='点击查看对应目标';b.onclick=()=>route(id);area.append(b)}
-const opts=el('pain-select-goal');for(const goal of goals){const opt=document.createElement('option');opt.value=goal.id;opt.textContent=goalPath(goal)+' › '+goal.name;opts.append(opt)}el('pain-link').onclick=()=>{const id=opts.value;if(!id||linked.includes(id))return;const arr=Array.isArray(painLinks[p.id])?painLinks[p.id]:[];painLinks[p.id]=[...new Set([...arr,id])];persistV18(linksKey,painLinks);renderPain()}}
+const opts=el('pain-select-goal');for(const goal of painLinkTargets(cloudSnapshot)){const opt=document.createElement('option');opt.value=goal.id;opt.textContent=painLinkLabel(goal);opts.append(opt)}el('pain-link').onclick=()=>{const id=opts.value;if(!id||linked.includes(id))return;const arr=Array.isArray(painLinks[p.id])?painLinks[p.id]:[];painLinks[p.id]=[...new Set([...arr,id])];persistV18(linksKey,painLinks);renderPain()}}
 function renderPainRegister(){let query=el('pain-q').value.trim().toLowerCase();const items=allPains().filter(p=>(painTierFilter===null||belongsToPainCategory(p.tier,painTierFilter))&&[p.name,painPath(p.tier),...linkedIds(p).map(id=>nodes.get(id)?.name||'')].join(' ').toLowerCase().includes(query)).sort((a,b)=>a.id.localeCompare(b.id,'en',{numeric:true}));el('pain-count-note').textContent=allPains().length+' 个痛点';el('pain-matches').textContent='匹配 '+items.length+' 项';const target=el('pain-register');target.replaceChildren();for(const p of items){const b=document.createElement('button');b.className='item pain-item'+(painFocus===p.id?' active-pain':'');b.innerHTML='<small>'+esc(painPath(p.tier))+'</small><strong>'+esc(p.name)+'</strong><span class="tag">'+(linkedIds(p).length?linkedIds(p).map(id=>esc(nodes.get(id)?.name||'')).join('、'):'待登记对应目标')+'</span>';b.onclick=()=>{painFocus=p.id;renderPain();openRecordEditor('pains',p.id)};target.append(b)}if(!items.length)target.textContent='没有匹配的痛点。'}
 function renderPain(){
  const eligible=pain=>painTierFilter===null||belongsToPainCategory(pain.tier,painTierFilter);
@@ -332,6 +340,12 @@ function renderPain(){
 el('all-pains').onclick=()=>{painTierFilter=null;renderPain()};el('clear-pain-filter').onclick=()=>{painTierFilter=null;el('pain-q').value='';renderPain()};el('pain-q').oninput=renderPainRegister;
 el('pain-add-form').onsubmit=e=>{e.preventDefault();const name=el('new-pain-name').value.trim(),tier=el('new-pain-tier').value,note=el('new-pain-note').value.trim(),feedback=el('pain-entry-feedback');if(!name){feedback.textContent='请先填写痛点名称（必填）。';el('new-pain-name').focus();return}if(!tiers.some(t=>t.id===tier)){feedback.textContent='请选择有效层级。';return}const next=allPains().reduce((n,p)=>Math.max(n,Number(p.id.slice(1))),0)+1;const pain={id:'P'+String(next).padStart(3,'0'),name,tier,note:note||'对应目标待确认。',goals:[]};extraPains.push(pain);const saved=persistV18(painsKey,extraPains);painFocus=pain.id;painTierFilter=null;el('new-pain-name').value='';el('new-pain-note').value='';renderPain();feedback.innerHTML='<div class="entry-success">'+esc(name)+(saved?' 已登记并保存在当前浏览器':' 已加入当前页面，但未持久保存；请导出备份')+'。</div>';feedback.scrollIntoView({block:'nearest'});el('msg').textContent=saved?'登记成功：'+name+'。已保存至当前浏览器。':'登记成功但无法持久保存：'+name+'。请导出备份。'};
 function formatWan(amount){
+ if(!Number.isFinite(amount))return '待确认';
+ if(amount===0)return '0 元';
+ if(Math.abs(amount)<10000){
+   const digits=Math.abs(amount)<0.01?20:2;
+   return amount.toLocaleString('zh-CN',{maximumFractionDigits:digits})+' 元';
+ }
  return (amount/10000).toLocaleString('zh-CN',{maximumFractionDigits:2})+' 万';
 }
 function simulateV18(){
@@ -379,7 +393,7 @@ setSaveState();updateBudgetView();simulateV18();renderPain();refresh();
 <script>
 /* WUXIE_RELEASE_V203_BASE_V202 — 基于用户已部署 V2.0.2 的唯一正式源码；保留全部既有编辑和预算逻辑。 */
 const cloudEl=el('cloud-state');
-let cloudSnapshot=null,cloudReady=false,cloudBusy=false;
+var cloudSnapshot=null;let cloudReady=false,cloudBusy=false;
 let cloudSyncing=false,lastCloudRefreshAt=0;
 // 仅用于恢复 Notion 中原有目标的可视化分组，不会写入 Notion。
 // Match the Worker's category ancestry rules; do not use the previously saved financeKind.
@@ -400,6 +414,7 @@ function updateNewGoalAmountLabel(){
 }
 el('new-goal-category').addEventListener('change',updateNewGoalAmountLabel);
 function categoryOptions(select,kind,excluded=null){
+ if(kind==='pains'){const previous=select.value;select.replaceChildren(new Option('刚需','P0'),new Option('软需','P1'),new Option('无需','P2'));if(['P0','P1','P2'].includes(previous))select.value=previous;return;}
  const previous=select.value;
  const rootId=kind==='goals'?root.id:'';
  const categories=activeHierarchy?.[kind]||[];
@@ -433,23 +448,8 @@ function applyGoalCategories(categories){
 function renderPainCategories(){
  const path=el('pain-category-path'),box=el('pain-category-layers');
  path.replaceChildren();box.replaceChildren();
- const categories=activeHierarchy?.pains;
- const current=categories?.find(node=>node.id===painTierFilter);
- if(!current)return;
- if(current.parent)path.append(button('返回上级',()=>selectPainCategory(current.parent)));
- const title=document.createElement('strong');
- title.className='pain-current';
- title.textContent=painPath(current.id);
- path.append(title);
- if(!readOnlyView){
-   const isDemand=demandIds.has(current.id);
-   path.append(isDemand?button('新增分类',()=>openCategoryEditor('pains',null,current.id)):
-     button('编辑当前分类',()=>openCategoryEditor('pains',current.id)));
- }
- for(const node of categories.filter(category=>category.parent===current.id)){
-   const count=allPains().filter(pain=>belongsToPainCategory(pain.tier,node.id)).length;
-   box.append(button(cleanCategoryLabel(node.name)+' · '+count+' 项',()=>selectPainCategory(node.id)));
- }
+ const current=activeHierarchy?.pains.find(node=>node.id===painTierFilter);
+ if(current){const title=document.createElement('strong');title.className='pain-current';title.textContent=current.name;path.append(title);}
 }
 const categoryDialog=el('category-editor');
 el('category-close').onclick=()=>categoryDialog.close();
@@ -708,7 +708,7 @@ el('file').onchange=async()=>{
   for(const [oldId,oldLinks] of Object.entries(payload.painLinks||{})){
     const id=painMap[oldId]||oldId,pain=state.pains.find(p=>p.id===id);
     if(!pain||!Array.isArray(oldLinks))continue;
-    const merged=[...new Set([...(pain.links||[]),...oldLinks.map(x=>goalMap[x]||x).filter(x=>state.goals.some(g=>g.id===x))])];
+    const merged=[...new Set([...(pain.links||[]),...oldLinks.map(x=>goalMap[x]||x).filter(x=>(state.linkTargets||state.goals).some(g=>g.id===x))])];
     if(merged.length===(pain.links||[]).length)continue;
     try{await cloudApi('/api/pains/'+id,'PATCH',{links:merged});updated++}catch{skipped++}
   }
@@ -768,10 +768,10 @@ function openRecordEditor(kind,id){
  }else{
    const group=document.createElement('fieldset'),legend=document.createElement('legend');
    legend.textContent='关联目标';group.append(legend);
-   links=cloudSnapshot.goals.map(goal=>{
+   links=painLinkTargets(cloudSnapshot).map(goal=>{
      const label=document.createElement('label'),input=document.createElement('input');
      input.type='checkbox';input.value=goal.id;input.checked=item.links.includes(goal.id);
-     label.append(input,goalPath(nodes.get(goal.id))+' › '+goal.name);group.append(label);
+     label.append(input,painLinkLabel(goal));group.append(label);
      return input;
    });
    fields.append(group);

@@ -51,6 +51,16 @@ for(const category of ['G001','job','G002','food','G003','other','sub','V1.8']){
  if(labels.planned!==(income?'计划收入（元）':'计划支出（元）')||labels.actual!==(income?'实际收入（元）':'实际支出（元）'))throw Error('分类金额标签与后端口径不一致: '+category);
 }
 if(!html.includes("goalCategory.addEventListener('change',updateEditorAmountLabels)")||!html.includes("el('new-goal-category').addEventListener('change',updateNewGoalAmountLabel)"))throw Error('缺少分类切换时的动态金额标签');
+for(const name of ['function normalizePainLevel(','linkTargets','痛点等级固定为刚需、软需、无需'])if(!worker.includes(name))throw Error('痛点等级或关联功能缺失: '+name);
+for(const name of ['function painLinkTargets(','function painLinkLabel(','links=painLinkTargets(cloudSnapshot)'])if(!html.includes(name))throw Error('关联目标列表缺失: '+name);
+const normalizeSource=worker.slice(worker.indexOf('function normalizePainLevel('),worker.indexOf('function numberGoalCategories('));
+const normalize=vm.runInNewContext("const PAIN_LEVELS=new Map([['P0','P0 刚需'],['P1','P1 软需'],['P2','P2 无需']]);const TIER_NAMES={L0:'P0 生存保障',L1:'P1 经济与职业安全',L2:'P2 健康与生活'};const defaultPainParent=id=>id==='L0'?'P0':'P1';"+normalizeSource+';normalizePainLevel');
+const legacy=[{id:'L0',name:'生存保障(刚需)',parent:'P0'},{id:'L2',name:'过多欲望（无需）',parent:'P1'},{id:'child',name:'旧分类',parent:'L0'}];
+if(normalize('P0 生存保障',legacy)!=='P0'||normalize('CAT:P2',legacy)!=='P2'||normalize('CAT:L2',legacy)!=='P2'||normalize('CAT:child',legacy)!=='P0'||normalize('软需',legacy)!=='P1')throw Error('历史痛点等级归并错误');
+const amountSource=html.match(/function formatWan\(amount\)\{[\s\S]*?\n\}/)?.[0];
+if(!amountSource)throw Error('金额格式函数缺失');
+const formatAmount=vm.runInNewContext(amountSource+';formatWan');
+for(const [amount,expected] of [[0,"0 元"],[0,"0 元"],[-30,"-30 元"],[30,"30 元"],[-9999.99,"-9,999.99 元"],[9999,"9,999 元"],[10000,"1 万"],[-10000,"-1 万"],[30000,"3 万"],[8180700,"818.07 万"],[0.01,"0.01 元"]])if(formatAmount(amount)!==expected)throw Error('金额单位格式错误: '+amount);
 if(html.includes('id="category-order"'))throw Error('分类编辑器不应继续提供手工排序字段');
 if(/(?:ntn_|secret_)[a-zA-Z0-9]{20,}/.test(html+worker))throw Error('疑似将 Notion 密钥写入了 GitHub 源码');
 for(const match of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi))new vm.Script(match[1]);

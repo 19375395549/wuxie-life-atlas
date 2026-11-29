@@ -58,6 +58,28 @@ function categoriesFromPages(kind,pages){
   }).sort((a,b)=>a.order-b.order||a.id.localeCompare(b.id));
   return kind==='goals'?numberGoalCategories(repaired):repaired;
 }
+// Preserve old classification metadata for migration, but expose only three demand levels.
+function normalizePainLevel(value,categories){
+ const raw=String(value||'');
+ if(['刚需','软需','无需'].includes(raw))return ['P0','P1','P2'][['刚需','软需','无需'].indexOf(raw)];
+ const canonical=[...PAIN_LEVELS].find(([,label])=>label===raw);if(canonical)return canonical[0];
+ const legacy=Object.keys(TIER_NAMES).find(id=>TIER_NAMES[id]===raw);
+ let id=legacy||raw.replace(/^CAT:/,'');
+ const seen=new Set(),byId=new Map(categories.map(n=>[n.id,n]));
+ while(id&&!seen.has(id)){
+   if(PAIN_LEVELS.has(id))return id;
+   seen.add(id);
+   const node=byId.get(id);
+   if(node){
+     const named=String(node.name||'').match(/[（(](刚需|软需|无需)[）)]/);
+     if(named)return ['P0','P1','P2'][['刚需','软需','无需'].indexOf(named[1])];
+     id=node.parent;continue;
+   }
+   if(Object.hasOwn(TIER_NAMES,id))return defaultPainParent(id);
+   break;
+ }
+ return 'P1';
+}
 function numberGoalCategories(categories){
   const byParent=new Map();
   for(const category of categories){
@@ -151,6 +173,7 @@ async function saveCategory(env,kind,category){
   return notion(env,'/pages',{method:'POST',body:{parent:{type:'data_source_id',data_source_id:source},properties}});
 }
 async function changeCategory(env,kind,id,method,data,current){
+  if(kind==='pains')throw Object.assign(new Error('痛点等级固定为刚需、软需、无需'),{status:400});
   const categories=current.hierarchy[kind];
   const root=kind==='goals'?GOAL_ROOT:'P1';
   if(method==='POST'){
@@ -164,7 +187,7 @@ async function changeCategory(env,kind,id,method,data,current){
   const category=categories.find(node=>node.id===id);
   if(!category)throw Object.assign(new Error('找不到指定分类'),{status:404});
   if(method==='DELETE'){
-    if(categories.some(node=>node.parent===id)||current[kind].some(record=>record.category===id)){
+    if(categories.some(node=>node.parent===id)||current[kind].some(record=>record.category===id)||current.pains.some(p=>p.links.includes(id))){
       throw Object.assign(new Error('请先移走下级分类和登记项，再删除此分类'),{status:409});
     }
     await saveCategory(env,kind,{...category,deleted:true});
@@ -251,20 +274,23 @@ async function queryAll(env,id){
 }
 const GOAL_CODE = /^G00[123]-\d{2,}$/;
 function asGoal(page){const p=page.properties||{};const code=readPlain(p[GOAL_FIELDS.id]).trim();return {id:code||page.id,pageId:page.id,name:readPlain(p[GOAL_FIELDS.name]),parent:readPlain(p[GOAL_FIELDS.parent]),branch:readSelect(p[GOAL_FIELDS.branch])||(GOAL_CODE.test(code)?code.slice(0,4):''),budget:numberOrNull(p[GOAL_FIELDS.budget]?.number),type:readSelect(p[GOAL_FIELDS.type]),actual:numberOrNull(p[GOAL_FIELDS.actual]?.number),note:readPlain(p[GOAL_FIELDS.note]??p['说明'])};}
-function asPain(page,idByPage){const p=page.properties||{};const relation=p[PAIN_FIELDS.relation];const related=(relation?.relation||[]).map(x=>idByPage[x.id]).filter(Boolean);const listed=readPlain(p[PAIN_FIELDS.links]).split(/[，,\s]+/).filter(x=>/^G00[123]-\d{2,}$/.test(x));const tierName=readSelect(p[PAIN_FIELDS.tier]);const tier=Object.keys(TIER_NAMES).find(x=>TIER_NAMES[x]===tierName)||(tierName.startsWith(CATEGORY_PREFIX)?tierName:'L3');return {id:readPlain(p[PAIN_FIELDS.id]),pageId:page.id,name:readPlain(p[PAIN_FIELDS.name]),tier,note:readPlain(p[PAIN_FIELDS.note]),links:[...new Set(Array.isArray(relation?.relation)?related:listed)]};}
+function asPain(page,idByPage){const p=page.properties||{};const relation=p[PAIN_FIELDS.relation];const related=(relation?.relation||[]).map(x=>idByPage[x.id]).filter(Boolean);const listed=readPlain(p[PAIN_FIELDS.links]).split(/[，,\s]+/).filter(x=>/^G00[123]-\d{2,}$/.test(x));const tierName=readSelect(p[PAIN_FIELDS.tier]);const tier=tierName;return {id:readPlain(p[PAIN_FIELDS.id]),pageId:page.id,name:readPlain(p[PAIN_FIELDS.name]),tier,note:readPlain(p[PAIN_FIELDS.note]),links:[...new Set(Array.isArray(relation?.relation)?related:listed)]};}
 async function state(env){
   const [goalPages,painPages]=await Promise.all([queryAll(env,env.NOTION_GOALS_SOURCE_ID),queryAll(env,env.NOTION_PAINS_SOURCE_ID)]);
   const rootPage=goalPages.find(page=>readPlain(page.properties?.[GOAL_FIELDS.id])===CATEGORY_PREFIX+GOAL_ROOT);
   const goalRoot={id:GOAL_ROOT,name:readPlain(rootPage?.properties?.[GOAL_FIELDS.name]).trim()||'无邪人生目标树',pageId:rootPage?.id};
-  const hierarchy={goals:categoriesFromPages('goals',goalPages),pains:categoriesFromPages('pains',painPages)};
+  const legacyPainCategories=categoriesFromPages('pains',painPages);
+  const hierarchy={goals:categoriesFromPages('goals',goalPages),pains:[...PAIN_LEVELS].map(([id,name],order)=>({id,name:name.slice(3),parent:'',order}))};
   const goals=goalPages.map(asGoal).filter(g=>GOAL_CODE.test(g.id)||(g.id===g.pageId&&g.name.trim()))
     .map(goal=>{const category=goalCategory(goal,hierarchy.goals);return {...goal,category,financeKind:financeKindForCategory(category,hierarchy.goals)};}).sort(compareGoals);
-  const byId=Object.fromEntries(goals.map(g=>[g.pageId,g.id]));
+  // Category associations are real Notion relations, not synthetic financial rows.
+  const linkTargets=[...hierarchy.goals.filter(c=>c.pageId).map(c=>({...c,category:c.parent,categoryTarget:true,financeKind:financeKindForCategory(c.id,hierarchy.goals)})),...goals];
+  const byId=Object.fromEntries(linkTargets.map(g=>[g.pageId,g.id]));
   const pains=painPages.map(p=>asPain(p,byId)).filter(p=>/^P\d{3,}$/.test(p.id)).map(pain=>{
-    const category=pain.tier.startsWith(CATEGORY_PREFIX)?pain.tier.slice(CATEGORY_PREFIX.length):pain.tier;
-    return {...pain,category:hierarchy.pains.some(node=>node.id===category)?category:'P1'};
+    const category=normalizePainLevel(pain.tier,legacyPainCategories);
+    return {...pain,category};
   }).sort((a,b)=>a.id.localeCompare(b.id,'en',{numeric:true})||a.pageId.localeCompare(b.pageId,'en'));
-  return {ok:true,version:'V2.0.3',goals,pains,hierarchy,goalRoot,summary:{goalCount:goals.length,painCount:pains.length,...financialSummary(goals,hierarchy.goals)}};
+  return {ok:true,version:'V2.0.3',goals,pains,hierarchy,goalRoot,linkTargets,summary:{goalCount:goals.length,painCount:pains.length,...financialSummary(goals,hierarchy.goals)}};
 }
 function compareGoals(a,b){
   const left=a.budget,right=b.budget;
@@ -338,11 +364,12 @@ async function patchGoal(env,id,data,existing,categories){
 function buildPainProps({id,name,tier,links,note},goals){
   const mapped=links.map(x=>goals.find(g=>g.id===x)).filter(Boolean);
   if(mapped.length!==links.length)throw Object.assign(new Error('存在无效的关联目标编号'),{status:400});
-  return {"痛点名称":titleValue(name),"编号":textValue(id),"层级":selectValue(TIER_NAMES[tier]||tier),"关联目标编号":textValue(links.filter(link=>GOAL_CODE.test(link)).join(', ')),"对应目标":{relation:mapped.map(g=>({id:g.pageId}))},"备注":textValue(note)};
+  return {"痛点名称":titleValue(name),"编号":textValue(id),"层级":selectValue(PAIN_LEVELS.has(tier)?PAIN_LEVELS.get(tier).slice(3):tier),"关联目标编号":textValue(links.filter(link=>GOAL_CODE.test(link)).join(', ')),"对应目标":{relation:mapped.map(g=>({id:g.pageId}))},"备注":textValue(note)};
 }
 async function createPain(env,data,existingPains,goals,categories){
-  const category=requireCategory('pains',data.category??data.tier,categories);
-  const tier=TIER_NAMES[category]?category:CATEGORY_PREFIX+category;
+  const requested=data.category??data.tier;
+  const tier=PAIN_LEVELS.has(requested)?requested:normalizePainLevel(requested,defaultCategories('pains'));
+  requireCategory('pains',tier,categories);
   const name=cleanName(data.name),note=cleanNote(data.note);
   if(existingPains.some(p=>p.name.trim()===name))throw Object.assign(new Error('同名痛点已登记'),{status:409});
   const links=Array.isArray(data.links)?[...new Set(data.links)]:[];
@@ -363,7 +390,7 @@ async function patchPain(env,id,data,existingPains,goals,categories){
     if(existingPains.some(p=>p.id!==id&&p.name.trim()===name))throw Object.assign(new Error('同名痛点已登记'),{status:409});
     props[PAIN_FIELDS.name]=titleValue(name);
   }
-  const moveCategory=(Object.hasOwn(data,'category')||Object.hasOwn(data,'tier'))&&(data.category??data.tier)!==pain.category;
+  const moveCategory=Object.hasOwn(data,'category')||Object.hasOwn(data,'tier');
   const editLinks=Object.hasOwn(data,'links');
   const schema=moveCategory||editLinks?await dataSourceSchema(env,env.NOTION_PAINS_SOURCE_ID):null;
   if(editLinks){
@@ -377,7 +404,7 @@ async function patchPain(env,id,data,existingPains,goals,categories){
   if(moveCategory){
     const category=requireCategory('pains',data.category??data.tier,categories,true);
     if(!schema[PAIN_FIELDS.tier])throw Object.assign(new Error('Notion 痛点库缺少「层级」单选列'),{status:409});
-    props[PAIN_FIELDS.tier]=selectValue(TIER_NAMES[category]||CATEGORY_PREFIX+category);
+    props[PAIN_FIELDS.tier]=selectValue(PAIN_LEVELS.get(category).slice(3));
   }
   if(!Object.keys(props).length)throw Object.assign(new Error('没有可更新的字段'),{status:400});
   const page=await notion(env,'/pages/'+pain.pageId,{method:'PATCH',body:{properties:props}});
@@ -417,13 +444,13 @@ async function api(request,env,url){
     }
     if(method==='POST'&&path==='/api/pains'){
       const data=await bodyJson(request),current=await state(env);
-      const pain=await createPain(env,data,current.pains,current.goals,current.hierarchy.pains);
+      const pain=await createPain(env,data,current.pains,current.linkTargets,current.hierarchy.pains);
       return json({ok:true,pain},201);
     }
     const goalMatch=path.match(/^\/api\/goals\/(G00[123]-\d{2,}|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/);
     if(method==='PATCH'&&goalMatch){const data=await bodyJson(request),current=await state(env);return json({ok:true,goal:await patchGoal(env,goalMatch[1],data,current.goals,current.hierarchy.goals)});}
     const painMatch=path.match(/^\/api\/pains\/(P\d{3,})$/);
-    if(method==='PATCH'&&painMatch){const data=await bodyJson(request),current=await state(env);return json({ok:true,pain:await patchPain(env,painMatch[1],data,current.pains,current.goals,current.hierarchy.pains)});}
+    if(method==='PATCH'&&painMatch){const data=await bodyJson(request),current=await state(env);return json({ok:true,pain:await patchPain(env,painMatch[1],data,current.pains,current.linkTargets,current.hierarchy.pains)});}
     if(method==='DELETE'&&(goalMatch||painMatch)){
       const {pageId}=await bodyJson(request);
       const current=await state(env);
@@ -456,9 +483,9 @@ export default {
         return withHeaders(await env.ASSETS.fetch(new Request(new URL('/',url),request)));
       }
       try {
-        const {goals,pains,hierarchy,goalRoot,...snapshot}=await state(env);
+        const {goals,pains,hierarchy,goalRoot,linkTargets,...snapshot}=await state(env);
         const withoutPageId=({pageId,...record})=>record;
-        const response=json({...snapshot,goalRoot:withoutPageId(goalRoot),hierarchy:{goals:hierarchy.goals.map(withoutPageId),pains:hierarchy.pains.map(withoutPageId)},goals:goals.map(withoutPageId),pains:pains.map(withoutPageId)});
+        const response=json({...snapshot,goalRoot:withoutPageId(goalRoot),hierarchy:{goals:hierarchy.goals.map(withoutPageId),pains:hierarchy.pains.map(withoutPageId)},goals:goals.map(withoutPageId),pains:pains.map(withoutPageId),linkTargets:linkTargets.map(withoutPageId)});
         return withHeaders(request.method==='HEAD'?new Response(null,{headers:response.headers}):response);
       } catch {
         return withHeaders(fail('暂时无法读取目标数据，请稍后再试',503));
