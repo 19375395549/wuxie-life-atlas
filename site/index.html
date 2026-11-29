@@ -71,7 +71,7 @@ if (readOnlyView) document.documentElement.dataset.readOnly = '';
  <button type="button" id="sync-notion-now" class="primary" aria-label="从 Notion 读取最新数据">↻ 从 Notion 刷新</button>
  <span id="cloud-sync-time" class="dim" style="font-size:12px" role="status" aria-live="polite">尚未完成云端读取</span>
  <small class="dim" style="letter-spacing:0">前台每60秒检查 · 返回网页时检查</small>
-</div><h1 id="atlas-title">无邪人生目标树</h1><p>60 年终身预算 · 目标星图 × 痛点金字塔　<span class="eyebrow">LIFETIME BUDGET ATLAS</span></p><div class="entry-actions" id="entry-actions"><button type="button" class="primary" id="open-goal-entry">＋ 登记新目标</button><button type="button" class="primary" id="open-pain-entry">＋ 登记新痛点</button><span class="entry-hint">点击后展开表单；填写目标或痛点名称，再点“确认登记”。</span><span class="save-state" id="save-state" role="status" aria-live="polite">正在检测保存方式…</span></div><div class="status-helper" id="run-status" role="status" aria-live="polite"><b>交互状态：</b><span id="run-status-text" class="warning">尚未确认可用。如果点击登记无反应，请先下载 HTML 文件，使用 Windows 上的 Chrome 打开本地文件；不要直接在聊天文件预览中填写。</span><button type="button" id="run-self-check">检测按钮是否能响应</button></div><div class="stats"><div class="box"><span>计划收入</span><strong id="income-total">—</strong><small id="income-breakdown">收入明细待同步</small></div><div class="box"><span>终身消费预算</span><strong id="budget-total">—</strong><small id="expense-breakdown">支出分类待同步</small></div><div class="box"><span>财富自由度（实际收入 − 实际支出）</span><strong id="wealth-freedom">—</strong><small id="actual-breakdown">实际数据待确认</small></div><div class="box"><span>已录入实际值 / 具体目标</span><strong id="count">—</strong></div></div>
+</div><h1 id="atlas-title">无邪人生目标树</h1><p>60 年终身预算 · 目标星图 × 痛点金字塔　<span class="eyebrow">LIFETIME BUDGET ATLAS</span></p><div class="entry-actions" id="entry-actions"><button type="button" class="primary" id="open-goal-entry">＋ 登记新目标</button><button type="button" class="primary" id="open-pain-entry">＋ 登记新痛点</button><span class="entry-hint">点击后展开表单；填写目标或痛点名称，再点“确认登记”。</span><span class="save-state" id="save-state" role="status" aria-live="polite">正在检测保存方式…</span></div><div class="status-helper" id="run-status" role="status" aria-live="polite"><b>交互状态：</b><span id="run-status-text" class="warning">尚未确认可用。如果点击登记无反应，请先下载 HTML 文件，使用 Windows 上的 Chrome 打开本地文件；不要直接在聊天文件预览中填写。</span><button type="button" id="run-self-check">检测按钮是否能响应</button></div><div class="stats"><div class="box"><span id="income-title">收入计划</span><strong id="income-total">—</strong><small id="income-breakdown">收入明细待同步</small></div><div class="box"><span>终身消费预算</span><strong id="budget-total">—</strong><small id="expense-breakdown">支出分类待同步</small></div><div class="box"><span>财富自由度（实际收入 − 实际支出）</span><strong id="wealth-freedom">—</strong><small id="actual-breakdown">实际数据待确认</small></div><div class="box"><span>已录入实际值 / 具体目标</span><strong id="count">—</strong></div></div>
 <section class="panel pain-panel" id="pain-section">
   <div class="row between"><div><span class="section-kicker">PAIN → GOAL / PROBLEM ATLAS</span><h2>痛点金字塔</h2></div><small id="pain-count-note">20 个痛点</small></div>
   <div class="pain-layout">
@@ -244,7 +244,11 @@ function updateBudgetView(){
  el('goal-count-note').textContent=' '+goals.length+' 项具体目标';
  root.note=root.children.filter(node=>node.categoryNode).length+' 个分类分支、'+goals.length+' 项具体目标；按分类汇总收入与支出。';
 }
+function incomeCategoryTitle(categories){
+ return categories.find(category=>category.id==='G001')?.name?.trim()||'收入计划';
+}
 function renderFinancialDashboard(s){
+ el('income-title').textContent=incomeCategoryTitle(activeHierarchy?.goals||[]);
  el('income-total').textContent=formatWan(s.plannedIncome);
  el('income-breakdown').textContent=s.incomeCount+' 项收入计划';
  el('budget-total').textContent=formatWan(s.plannedExpense);
@@ -346,6 +350,7 @@ function formatWan(amount){
    const digits=Math.abs(amount)<0.01?20:2;
    return amount.toLocaleString('zh-CN',{maximumFractionDigits:digits})+' 元';
  }
+ if(Math.abs(amount)>=100000000)return (amount/100000000).toLocaleString('zh-CN',{maximumFractionDigits:6})+' 亿';
  return (amount/10000).toLocaleString('zh-CN',{maximumFractionDigits:2})+' 万';
 }
 function simulateV18(){

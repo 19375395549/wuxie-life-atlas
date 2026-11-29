@@ -61,6 +61,10 @@ const amountSource=html.match(/function formatWan\(amount\)\{[\s\S]*?\n\}/)?.[0]
 if(!amountSource)throw Error('金额格式函数缺失');
 const formatAmount=vm.runInNewContext(amountSource+';formatWan');
 for(const [amount,expected] of [[0,"0 元"],[0,"0 元"],[-30,"-30 元"],[30,"30 元"],[-9999.99,"-9,999.99 元"],[9999,"9,999 元"],[10000,"1 万"],[-10000,"-1 万"],[30000,"3 万"],[8180700,"818.07 万"],[0.01,"0.01 元"]])if(formatAmount(amount)!==expected)throw Error('金额单位格式错误: '+amount);
+for(const [amount,expected] of [[100000000,"1 亿"],[1000530000,"10.0053 亿"],[-1000530000,"-10.0053 亿"],[99990000,"9,999 万"],[9999,"9,999 元"],[-30,"-30 元"],[0,"0 元"],[10000,"1 万"]])if(formatAmount(amount)!==expected)throw Error('元万亿单位错误: '+amount);
+const incomeTitleSource=html.slice(html.indexOf('function incomeCategoryTitle('),html.indexOf('function renderFinancialDashboard('));
+const incomeTitle=vm.runInNewContext(incomeTitleSource+';incomeCategoryTitle');
+if(incomeTitle([{id:'G001',name:'搞钱计划'}])!=='搞钱计划'||incomeTitle([])!=='收入计划'||!html.includes("el('income-title').textContent=incomeCategoryTitle(activeHierarchy?.goals||[])"))throw Error('收入卡片未随分类名称同步');
 if(html.includes('id="category-order"'))throw Error('分类编辑器不应继续提供手工排序字段');
 if(/(?:ntn_|secret_)[a-zA-Z0-9]{20,}/.test(html+worker))throw Error('疑似将 Notion 密钥写入了 GitHub 源码');
 for(const match of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi))new vm.Script(match[1]);
