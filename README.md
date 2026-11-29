@@ -1,6 +1,6 @@
 # 无邪人生目标树｜唯一正式源码 V2.0.3
 
-**当前源码基线为 GitHub `main`。PRD 1.2 在第 29 次部署的布局基线上补充了按预算金额自动排序、星图金额层级，以及 G1、G1-1、G1-1-1 自动分类编号规则。** [第 29 次部署记录](https://github.com/19375395549/wuxie-life-atlas/actions/runs/46024775556)
+**当前源码基线为 GitHub `main`。PRD 1.3 在既有需求基础上明确现金财富增长为固定战略目标，其七阶段独立计算且不进入普通目标登记簿。** [第 29 次部署记录](https://github.com/19375395549/wuxie-life-atlas/actions/runs/46024775556)
 
 本仓库的 **V2.0.3** 从用户确认已部署的 V2.0.2 源码增量演进。原有目标/痛点卡片的增删查改、Notion 写入、消费预算和工资推演、PWA 图标与 Android 关联文件全部保留，并补充 Notion → 网页刷新逻辑。
 
@@ -23,7 +23,7 @@
 仓库根目录采用半扁平化结构：
 
 - `README.md`：项目与部署说明。
-- `PRD.md` / `PRD.docx`：同一需求文档的两种格式。
+- `PRD.md`：唯一正式需求文档；`PRD.docx`：上次导出的 Word 阅读快照。
 - `validate.mjs`：运行 `node validate.mjs` 进行静态检查。
 - `RELEASE-MANIFEST.json`：原始交付版本记录（不是实时部署状态）。
 - `.gitignore`：Git 忽略规则。
@@ -66,7 +66,7 @@ GitHub 仓库 → Settings → Secrets and variables → Actions → New reposit
 
 ## 产品需求文档
 
-- [PRD 1.2（Markdown）](PRD.md) 用于日常编辑和 Git 差异审阅。
-- [PRD 1.2（Word）](PRD.docx) 与 Markdown 内容同步，便于阅读和分享。
+- [PRD 1.3（Markdown）](PRD.md) 为当前正式需求文档，新增固定现金战略目标与七阶段独立计算规则。
+- [PRD 1.2（Word）](PRD.docx) 为上一版阅读快照；尚未同步 1.3，最新规则以 Markdown 为准。
 
 第 00 节记录第 29 次部署的页面布局、星图多级浏览、分类管理和痛点金字塔。
