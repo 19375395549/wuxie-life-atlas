@@ -123,7 +123,7 @@ if (readOnlyView) document.documentElement.dataset.readOnly = '';
   <h2 id="category-title"></h2>
   <label>名称<input id="category-name" required maxlength="100"></label>
   <label>上级分类<select id="category-parent"></select></label>
-  <label>排序（数字越小越靠前）<input id="category-order" type="number" step="1"></label>
+  <label id="category-code-row">分类编号<input id="category-code" readonly aria-readonly="true"></label>
   <p id="category-feedback" role="status"></p>
   <div class="row">
    <button id="category-save" class="primary" type="submit">保存分类</button>
@@ -151,7 +151,7 @@ function editRegisteredGoal(id){
  openRecordEditor('goals',id);
 }
 function button(name,handler){const newButton=document.createElement('button');newButton.textContent=name;newButton.onclick=handler;return newButton}
-function detail(){const n=selected, actual=records[n.id],crumb=[];let ancestor=n;while(ancestor){crumb.unshift(ancestor.name);ancestor=nodes.get(ancestor.parent)}const side=el('detail');side.innerHTML=`<small class="eyebrow">NODE INSPECTOR　/　${n.id}</small><h2>${esc(n.name)}</h2><small class="dim">${esc(crumb.join(' › '))}</small><p>${esc(n.note)}</p>`;if(n.budget!=null)side.innerHTML+=`<label>${n.id==='A'?'含备用金的保障目标':n.id.startsWith('G002')||['B','C','D'].includes(n.id)?'60 年消费预算':n.id.startsWith('M')?'现金阶段门槛':'目标金额'}</label><div class="amount">${money(n.budget)}</div>`;if(n.measure){
+function detail(){const n=selected, actual=records[n.id],crumb=[];let ancestor=n;while(ancestor){crumb.unshift(ancestor.name);ancestor=nodes.get(ancestor.parent)}const side=el('detail'),displayId=n.categoryNode?n.code:n.id;side.innerHTML=`<small class="eyebrow">NODE INSPECTOR　/　${esc(displayId)}</small><h2>${esc(n.name)}</h2><small class="dim">${esc(crumb.join(' › '))}</small><p>${esc(n.note)}</p>`;if(n.budget!=null)side.innerHTML+=`<label>${n.id==='A'?'含备用金的保障目标':n.id.startsWith('G002')||['B','C','D'].includes(n.id)?'60 年消费预算':n.id.startsWith('M')?'现金阶段门槛':'目标金额'}</label><div class="amount">${money(n.budget)}</div>`;if(n.measure){
  const comparison=actual===undefined?'尚无实际记录':
    n.budget==null?'目标金额待确认':
    n.budget===0?(actual===0?'已记录零支出':'已发生套餐外支出'):
@@ -159,7 +159,7 @@ function detail(){const n=selected, actual=records[n.id],crumb=[];let ancestor=n
    '目标达成比例 '+(actual/n.budget*100).toFixed(2)+'%';
  side.innerHTML+=`<p>${comparison}${actual===undefined?'':' · 实际金额 '+money(actual)}</p>`;
 }
-if(n.id.startsWith('M')){const balance=records['G001-01'];side.insertAdjacentHTML('beforeend',`<p>实际状态：${balance===undefined?'待确认':balance>=n.budget?'已达门槛':'未达门槛'}</p>`)}if(n.children.length){side.insertAdjacentHTML('beforeend',`<h3>下一级 <small> / ${n.children.length}</small></h3><div id="children"></div>`);n.children.forEach(child=>el('children').append(button(child.id+'　'+child.name+'　›',()=>route(child.id))))}el('back').disabled=!n.parent}
+if(n.id.startsWith('M')){const balance=records['G001-01'];side.insertAdjacentHTML('beforeend',`<p>实际状态：${balance===undefined?'待确认':balance>=n.budget?'已达门槛':'未达门槛'}</p>`)}if(n.children.length){side.insertAdjacentHTML('beforeend',`<h3>下一级 <small> / ${n.children.length}</small></h3><div id="children"></div>`);n.children.forEach(child=>el('children').append(button((child.categoryNode?child.code:child.id)+'　'+child.name+'　›',()=>route(child.id))))}el('back').disabled=!n.parent}
 function budgetOrder(left,right){const a=left.budget,b=right.budget;return Number(b!=null)-Number(a!=null)||(b??0)-(a??0)||left.id.localeCompare(right.id,'en',{numeric:true})}
 function register(){const query=el('q').value.trim().toLowerCase();const matches=goals.filter(n=>(!el('filter').value||(n.branch??n.id.slice(0,4))===el('filter').value)&&(n.id+n.name).toLowerCase().includes(query)).sort(budgetOrder);el('matches').textContent=matches.length+' 项 · 按预算从高到低';el('register').replaceChildren(...matches.map(n=>{const item=button('',()=>editRegisteredGoal(n.id));item.className='item';item.innerHTML=`<span><code>${n.id.length===36?'未编号':n.id}</code><br>${esc(n.name)}</span><small>${n.budget==null?'预算待填写':money(n.budget)}</small>`;return item}));if(!matches.length)el('register').textContent='没有匹配的目标。'}
 function refresh(){el('count').textContent=Object.keys(records).length+' / '+goals.length;detail();register();draw()}
@@ -176,7 +176,7 @@ function visualBudget(node,seen=new Set()){
 }
 function draw(){const width=canvas.clientWidth,height=canvas.clientHeight,dpr=Math.min(devicePixelRatio||1,2);if(canvas.width!==Math.round(width*dpr)||canvas.height!==Math.round(height*dpr)){canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr)}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);const size=Math.min(width*.45,height*.72)*zoom;function project(x,y,z){const xx=x*Math.cos(yaw)+z*Math.sin(yaw),zz=z*Math.cos(yaw)-x*Math.sin(yaw),yy=y*Math.cos(pitch)-zz*Math.sin(pitch),depth=zz*Math.cos(pitch)+y*Math.sin(pitch),scale=3.5/(3.5-depth);return {x:width*.5+xx*size*scale,y:height*.48+yy*size*scale,z:depth,scale}}function path(points,stroke,line=1){ctx.beginPath();points.forEach((p,index)=>index?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle=stroke;ctx.lineWidth=line;ctx.stroke()}function ring(radius,tilt,shade){const points=[];for(let step=0;step<=128;step++){const theta=step*2*Math.PI/128;points.push(project(radius*Math.cos(theta),radius*Math.sin(theta)*Math.sin(tilt),radius*Math.sin(theta)*Math.cos(tilt)))}path(points,shade)}
 for(let i=0;i<100;i++){const x=((i*947)%997)/997*width,y=((i*613)%991)/991*height;ctx.fillStyle=i%7===0?'#7796ab':'#344456';ctx.fillRect(x,y,i%7===0?1.4:1,1)}ring(.97,.44,'#344957');ring(1.01,.44,'#253749');ring(.57,.44,'#273d49');const points=[],origin=project(0,0,0);points.push({...origin,n:focus,r:focus===root?29:22,central:true});const children=[...focus.children].sort(budgetOrder),total=children.length;const childBudgets=children.map(child=>visualBudget(child)),logs=childBudgets.filter(Number.isFinite).map(value=>Math.log1p(value)),minLog=logs.length?Math.min(...logs):0,maxLog=logs.length?Math.max(...logs):1,spread=Math.max(.0001,maxLog-minLog);children.forEach((child,index)=>{const amount=childBudgets[index],score=Number.isFinite(amount)?(logs.length===1?.68:(Math.log1p(amount)-minLog)/spread):0;const theta=index*2.399963229728653-Math.PI/2,distance=.94-score*.48,x=Math.cos(theta)*distance,y=Math.sin(theta)*distance*.58,z=(score-.5)*.22+Math.sin(theta*1.7)*.10,p=project(x,y,z),radius=(total>12?6.5:9)+score*(total>12?10:13)+(child.categoryNode?2:0);path([origin,p],color(child)+(score>.66?'99':'60'),.9+score*.9);points.push({...p,n:child,r:radius,central:false,amount,score});if(focus===root){const preview=[...child.children].sort(budgetOrder).slice(0,18);for(let k=0;k<preview.length;k++){const previewBudget=visualBudget(preview[k]),previewScore=Number.isFinite(previewBudget)&&maxLog>0?Math.min(1,Math.log1p(previewBudget)/maxLog):0,a=k*2.399963229728653+.7,offset=.13+previewScore*.06,s=project(x+Math.cos(a)*offset,y+Math.sin(a)*offset*.55,z+.08*Math.sin(a));path([p,s],color(child)+'35');ctx.fillStyle=color(child)+'aa';ctx.beginPath();ctx.arc(s.x,s.y,1.8+previewScore*1.8,0,7);ctx.fill()}}});hits=[];const labels=[],mobile=width<500;points.sort((left,right)=>left.z-right.z);for(const p of points){const c=color(p.n),r=p.r*Math.min(1.3,Math.max(.76,p.scale))*Math.min(1,zoom);let glow=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,r*2.8);glow.addColorStop(0,c+'65');glow.addColorStop(1,c+'00');ctx.fillStyle=glow;ctx.fillRect(p.x-r*2.8,p.y-r*2.8,r*5.6,r*5.6);let sphere=ctx.createRadialGradient(p.x-r*.34,p.y-r*.38,0,p.x,p.y,r);sphere.addColorStop(0,'#f1fffb');sphere.addColorStop(.35,c);sphere.addColorStop(1,'#263c4d');ctx.fillStyle=sphere;ctx.beginPath();ctx.arc(p.x,p.y,r,0,2*Math.PI);ctx.fill();if(p.central||selected===p.n){ctx.strokeStyle=c+'99';ctx.beginPath();ctx.ellipse(p.x,p.y,r*1.44,r*.55,-.4,0,2*Math.PI);ctx.stroke()}hits.push({...p,r:Math.max(15,r+4)});labels.push({...p,r,c})}
-const occupied=[];for(const p of labels.sort((a,b)=>Number(b.n===selected)-Number(a.n===selected)||Number(b.central)-Number(a.central))){const short={'G001':'现金财富积累','G002':'生活物质与消费','G003':'投资资产','A':'温饱保障 · P0','B':'房产交通与数码','C':'健康与运动','D':'软件及数字服务'};let title=p.n.categoryNode?p.n.name:short[p.n.id]||p.n.name;ctx.font=`${p.central?'600':'500'} ${mobile?11:13}px system-ui`;
+const occupied=[];for(const p of labels.sort((a,b)=>Number(b.n===selected)-Number(a.n===selected)||Number(b.central)-Number(a.central))){const short={'G001':'现金财富积累','G002':'生活物质与消费','G003':'投资资产','A':'温饱保障 · P0','B':'房产交通与数码','C':'健康与运动','D':'软件及数字服务'};let title=p.n.categoryNode?(p.n.code+' '+p.n.name):short[p.n.id]||p.n.name;ctx.font=`${p.central?'600':'500'} ${mobile?11:13}px system-ui`;
 const labelLimit=Math.max(24,width-20);
 if(ctx.measureText(title).width>labelLimit){
  const characters=Array.from(title);
@@ -381,7 +381,8 @@ function categoryOptions(select,kind,excluded=null){
  select.replaceChildren(...(kind==='goals'?[new Option('目标树根目录',rootId)]:[]));
  function addChildren(parent,depth){
    for(const node of categories.filter(category=>category.parent===parent&&category.id!==excluded)){
-     select.add(new Option('　'.repeat(depth)+node.name,node.id));
+     const prefix=kind==='goals'&&node.code?node.code+' · ':'';
+     select.add(new Option('　'.repeat(depth)+prefix+node.name,node.id));
      addChildren(node.id,depth+1);
    }
  }
@@ -399,7 +400,7 @@ function applyGoalCategories(categories){
  }
  for(const category of categories){
    const node=nodes.get(category.id)||add(category.id,category.name,null,null,'');
-   node.name=category.name;node.parent=category.parent;node.categoryNode=true;
+   node.name=category.name;node.parent=category.parent;node.code=category.code;node.categoryNode=true;
  }
  for(const category of categories)nodes.get(category.parent).children.push(nodes.get(category.id));
  if(!nodes.has(selected.id))selected=root;
@@ -440,7 +441,7 @@ function renderGoalCategoryList(categories){
  function appendCategories(list,parent){
    for(const category of byParent.get(parent)||[]){
      const row=document.createElement('li');
-     row.append(button(category.name,()=>openCategoryEditor('goals',category.id)));
+     row.append(button(category.code+' · '+category.name,()=>openCategoryEditor('goals',category.id)));
      if(byParent.has(category.id)){
        const children=document.createElement('ul');
        appendCategories(children,category.id);
@@ -457,16 +458,23 @@ function openCategoryEditor(kind,id,parent){
  if(readOnlyView||!cloudReady||cloudBusy)return;
  const isRoot=kind==='goals'&&id===root.id;
  const item=isRoot?root:activeHierarchy?.[kind].find(node=>node.id===id);
- const form=el('category-form'),name=el('category-name'),parents=el('category-parent'),order=el('category-order'),feedback=el('category-feedback');
+ const form=el('category-form'),name=el('category-name'),parents=el('category-parent'),code=el('category-code'),codeRow=el('category-code-row'),feedback=el('category-feedback');
  const addChild=el('category-add-child'),remove=el('category-delete');
  el('category-title').textContent=isRoot?'重命名目标树':item?'编辑分类':'新增分类';
  el('category-save').textContent=isRoot?'保存名称':'保存分类';
  name.value=item?.name||'';
  categoryOptions(parents,kind,id);
  parents.value=item?.parent??parent??(kind==='goals'?root.id:'P1');
- order.value=item?.order??'';
  parents.parentElement.hidden=isRoot;
- order.parentElement.hidden=!item||isRoot;
+ codeRow.hidden=kind!=='goals'||isRoot;
+ function refreshCode(){
+   if(codeRow.hidden)return;
+   if(item&&parents.value===item.parent){code.value=item.code;return}
+   const parentCode=parents.value===root.id?'':activeHierarchy.goals.find(node=>node.id===parents.value)?.code;
+   const siblingCount=activeHierarchy.goals.filter(node=>node.parent===parents.value&&node.id!==item?.id).length;
+   code.value=parentCode?parentCode+'-'+(siblingCount+1):'G'+(siblingCount+1);
+ }
+ parents.onchange=refreshCode;refreshCode();
  addChild.hidden=!item;
  remove.hidden=!item||isRoot;
  feedback.textContent='';
@@ -484,7 +492,6 @@ function openCategoryEditor(kind,id,parent){
    const payload={name:name.value};
    if(!isRoot){
      payload.parent=parents.value;
-     if(item&&order.value!=='')payload.order=order.valueAsNumber;
    }
    submit(item?'PATCH':'POST',payload);
  };

@@ -47,7 +47,7 @@ function categoriesFromPages(kind,pages){
   const active=[...defaults.values()].filter(category=>!category.deleted);
   const byId=new Map(active.map(category=>[category.id,category]));
   const root=kind==='goals'?GOAL_ROOT:'';
-  return active.map(category=>{
+  const repaired=active.map(category=>{
     const seen=new Set([category.id]);
     let parent=category.parent;
     while(parent!==root&&byId.has(parent)&&!seen.has(parent)){
@@ -56,6 +56,25 @@ function categoriesFromPages(kind,pages){
     }
     return parent===root?category:{...category,parent:kind==='pains'?defaultPainParent(category.id):root};
   }).sort((a,b)=>a.order-b.order||a.id.localeCompare(b.id));
+  return kind==='goals'?numberGoalCategories(repaired):repaired;
+}
+function numberGoalCategories(categories){
+  const byParent=new Map();
+  for(const category of categories){
+    const siblings=byParent.get(category.parent)||[];
+    siblings.push(category);byParent.set(category.parent,siblings);
+  }
+  for(const siblings of byParent.values())siblings.sort((a,b)=>a.order-b.order||a.id.localeCompare(b.id));
+  const numbered=[];
+  function visit(parent,prefix){
+    (byParent.get(parent)||[]).forEach((category,index)=>{
+      const code=prefix?prefix+'-'+(index+1):'G'+(index+1);
+      numbered.push({...category,code});
+      visit(category.id,code);
+    });
+  }
+  visit(GOAL_ROOT,'');
+  return numbered;
 }
 function goalCategory(goal,categories){
   const index=Number(goal.id.split('-')[1]);
@@ -87,7 +106,9 @@ async function changeCategory(env,kind,id,method,data,current){
   const root=kind==='goals'?GOAL_ROOT:'P1';
   if(method==='POST'){
     const parent=requireCategory(kind,data.parent||root,categories,kind==='goals');
-    await saveCategory(env,kind,{id:'n-'+crypto.randomUUID(),name:cleanName(data.name),parent,order:categories.length?Math.max(...categories.map(node=>node.order))+1:0});
+    const siblings=categories.filter(node=>node.parent===parent);
+    const order=siblings.length?Math.max(...siblings.map(node=>node.order))+1:0;
+    await saveCategory(env,kind,{id:'n-'+crypto.randomUUID(),name:cleanName(data.name),parent,order});
     return;
   }
   if(kind==='pains'&&PAIN_LEVELS.has(id))throw Object.assign(new Error('请编辑该需求下的分类'),{status:400});
@@ -105,8 +126,8 @@ async function changeCategory(env,kind,id,method,data,current){
   for(let ancestor=parent;byId.has(ancestor);ancestor=byId.get(ancestor).parent){
     if(ancestor===id)throw Object.assign(new Error('分类不能移到自身或自己的下级'),{status:400});
   }
-  const order=data.order??category.order;
-  if(!Number.isSafeInteger(order)||Math.abs(order)>100000)throw Object.assign(new Error('排序必须为有效整数'),{status:400});
+  const siblings=categories.filter(node=>node.parent===parent&&node.id!==id);
+  const order=parent===category.parent?category.order:siblings.length?Math.max(...siblings.map(node=>node.order))+1:0;
   await saveCategory(env,kind,{...category,name:cleanName(data.name??category.name),parent,order});
 }
 const MAX_AMOUNT=10000000000000;

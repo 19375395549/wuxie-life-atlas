@@ -22,6 +22,10 @@ for(const name of ['WUXIE_RELEASE_V203_BASE_V202','id="record-editor"','id="inco
 for(const name of ['Cf-Access-Jwt-Assertion','CF_ACCESS_AUD','NOTION_TOKEN','NOTION_GOALS_SOURCE_ID','NOTION_PAINS_SOURCE_ID']){
  if(!worker.includes(name))throw Error(`访问保护或云端绑定缺失: ${name}`);
 }
+for(const name of ['numberGoalCategories','id="category-code" readonly','node.code']){
+ if(!(html+worker).includes(name))throw Error(`自动分类编号功能不存在: ${name}`);
+}
+if(html.includes('id="category-order"'))throw Error('分类编辑器不应继续提供手工排序字段');
 if(/(?:ntn_|secret_)[a-zA-Z0-9]{20,}/.test(html+worker))throw Error('疑似将 Notion 密钥写入了 GitHub 源码');
 for(const match of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi))new vm.Script(match[1]);
 execFileSync(process.execPath,['--check',path.join(site,'_worker.js')]);
