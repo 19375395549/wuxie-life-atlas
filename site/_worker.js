@@ -84,6 +84,16 @@ function goalCategory(goal,categories){
   const category=goal.parent.startsWith(CATEGORY_PREFIX)?goal.parent.slice(CATEGORY_PREFIX.length):legacy;
   return categories.some(node=>node.id===category)?category:GOAL_ROOT;
 }
+function budgetBranchForCategory(category,categories){
+  const byId=new Map(categories.map(node=>[node.id,node]));
+  const seen=new Set();
+  for(let id=category;id&&!seen.has(id);id=byId.get(id)?.parent){
+    if(['G001','G002','G003'].includes(id))return id;
+    seen.add(id);
+  }
+  // Independent custom/root categories do not contribute to consumption or investment.
+  return 'G001';
+}
 function requireCategory(kind,id,categories,allowRoot=false){
   const root=kind==='goals'?GOAL_ROOT:'';
   if((allowRoot&&id===root)||categories.some(category=>category.id===id))return id;
@@ -222,7 +232,7 @@ function compareGoals(a,b){
   return Number(right!==null)-Number(left!==null)||(right??0)-(left??0)||
     Number(a.id===a.pageId)-Number(b.id===b.pageId)||a.id.localeCompare(b.id,'en',{numeric:true})||a.pageId.localeCompare(b.pageId,'en');
 }
-function nextGoalCode(branch,arr){const n=arr.filter(x=>x.branch===branch&&GOAL_CODE.test(x.id)).reduce((max,x)=>Math.max(max,Number(x.id.split('-').at(-1))||0),0)+1;return branch+'-'+String(n).padStart(2,'0');}
+function nextGoalCode(branch,arr){const n=arr.filter(x=>GOAL_CODE.test(x.id)&&x.id.startsWith(branch+'-')).reduce((max,x)=>Math.max(max,Number(x.id.split('-').at(-1))||0),branch==='G001'?1:0)+1;return branch+'-'+String(n).padStart(2,'0');}
 function nextPainCode(arr){const n=arr.reduce((max,x)=>Math.max(max,Number(x.id.slice(1))||0),0)+1;return 'P'+String(n).padStart(3,'0');}
 async function bodyJson(request,max=8000){
   if(!request.headers.get('content-type')?.toLowerCase().includes('application/json'))throw Object.assign(new Error('仅支持 JSON 登记请求'),{status:415});
@@ -248,14 +258,15 @@ function buildGoalProps({id,name,branch,budget,note},schema){
   return p;
 }
 async function createGoal(env,data,existing,categories){
-  const branch=data.branch;
-  if(!['G001','G002','G003'].includes(branch))throw Object.assign(new Error('请选择有效的目标分支'),{status:400});
+  // New UI submits only category. Legacy backup imports may still submit branch alone.
+  const category=Object.hasOwn(data,'category')?requireCategory('goals',data.category,categories,true):null;
+  const branch=category!==null?budgetBranchForCategory(category,categories):data.branch;
+  if(!['G001','G002','G003'].includes(branch))throw Object.assign(new Error('请选择所属分类'),{status:400});
   const name=cleanName(data.name),budget=validateAmount(data.budget),note=cleanNote(data.note);
-  if(existing.some(g=>g.branch===branch&&g.name.trim()===name))throw Object.assign(new Error('同一分支已存在此目标，请勿重复登记'),{status:409});
+  if(existing.some(g=>(category!==null?g.category===category:g.branch===branch)&&g.name.trim()===name))throw Object.assign(new Error('同一分类已存在此目标，请勿重复登记'),{status:409});
   const id=nextGoalCode(branch,existing),schema=await dataSourceSchema(env,env.NOTION_GOALS_SOURCE_ID);
   const props=buildGoalProps({id,name,branch,budget,note},schema);
-  if(data.category!==undefined){
-    const category=requireCategory('goals',data.category,categories,true);
+  if(category!==null){
     if(!schema[GOAL_FIELDS.parent])throw Object.assign(new Error('Notion 目标库缺少「上级编号」文本列'),{status:409});
     props[GOAL_FIELDS.parent]=textValue(CATEGORY_PREFIX+category);
   }
@@ -268,7 +279,7 @@ async function patchGoal(env,id,data,existing,categories){
   const props={};
   if(Object.hasOwn(data,'name')){
     const name=cleanName(data.name);
-    if(existing.some(g=>g.id!==id&&g.branch===goal.branch&&g.name.trim()===name))throw Object.assign(new Error('同一分支已存在此目标'),{status:409});
+    if(existing.some(g=>g.id!==id&&g.category===(data.category??goal.category)&&g.name.trim()===name))throw Object.assign(new Error('同一分类已存在此目标'),{status:409});
     props[GOAL_FIELDS.name]=titleValue(name);
   }
   const moveCategory=Object.hasOwn(data,'category')&&data.category!==goal.category;

@@ -99,8 +99,7 @@ if (readOnlyView) document.documentElement.dataset.readOnly = '';
 </details>
 <details class="subheader" id="goal-entry" data-entry><summary>＋ 新增目标</summary>
 <form id="goal-add-form" class="form-grid" novalidate>
-<label>预算归属<select id="new-goal-branch"><option value="G001">现金财富</option><option value="G002">生活消费</option><option value="G003">投资资产</option></select></label>
-<label>所属分类<select id="new-goal-category"><option value="">沿用预算归属</option></select></label>
+<label>所属分类<select id="new-goal-category" required><option value="">请选择所属分类</option></select></label>
 <label>新目标名称<input id="new-goal-name" required maxlength="100" placeholder="填写新目标"></label>
 <label>目标预算/金额（元，可不填）<input id="new-goal-budget" type="number" min="0" step="0.01" placeholder="待确认"></label>
 <label>说明（选填）<input id="new-goal-note" maxlength="250" placeholder="数量、周期或交付条件"></label>
@@ -244,7 +243,7 @@ function allBudget(){return originalBudget+customGoals.reduce((sum,g)=>sum+(g.pa
 function allInvestment(){return originalInvestment+customGoals.reduce((sum,g)=>sum+(g.parent==='G003'&&g.budget!=null?g.budget:0),0)}
 function updateBudgetView(){if(nodes.has('G002'))nodes.get('G002').budget=allBudget();if(nodes.has('G003'))nodes.get('G003').budget=allInvestment();el('budget-total').textContent=formatWan(allBudget());el('goal-count-note').textContent=' GOAL INDEX / '+goals.length;root.note=root.children.filter(node=>!node.measure).length+' 个顶层分支、'+goals.length+' 项具体目标；额外登记 '+customGoals.length+' 项。'}
 function makeNextGoalId(branch){let high=0;for(const g of goals){const m=g.id.match(new RegExp('^'+branch+'-(\\d+)$'));if(m)high=Math.max(high,Number(m[1]))}return branch+'-'+String(high+1).padStart(2,'0')}
-el('goal-add-form').onsubmit=e=>{e.preventDefault();const parent=el('new-goal-branch').value,name=el('new-goal-name').value.trim(),raw=el('new-goal-budget').value.trim(),budget=raw===''?null:Number(raw),note=el('new-goal-note').value.trim(),feedback=el('goal-entry-feedback');if(!name){feedback.textContent='请先填写新目标名称（必填）。';el('new-goal-name').focus();return}const duplicate=goals.find(g=>g.parent===parent&&g.name.trim()===name);if(duplicate){feedback.textContent='已登记：'+name+'；未重复建档。';route(duplicate.id);return}if(!['G001','G002','G003'].includes(parent)||budget!==null&&(!Number.isFinite(budget)||budget<0||budget>1e13)){feedback.textContent='所属分支或预算金额无效，请检查。';el('new-goal-budget').focus();return}const id=makeNextGoalId(parent);const item={id,name,parent,budget,note:note||'后续可补充完成标准与实际数据；金额尚待核实。'};customGoals.push(item);add(item.id,item.name,item.parent,item.budget,item.note,parent==='G002'?'累计实际支出':parent==='G003'?'实际投入本金':'实际达成金额');const saved=persistV18(goalsKey,customGoals);updateBudgetView();refresh();simulateV18();renderPain();route(id);el('new-goal-name').value='';el('new-goal-budget').value='';el('new-goal-note').value='';feedback.innerHTML='<div class="entry-success">'+esc(name)+(saved?' 已登记并保存在当前浏览器':' 已加入当前页面，但未持久保存；请导出备份')+'。原有目标不变。</div>';feedback.scrollIntoView({block:'nearest'});el('msg').textContent= saved?'登记成功：'+name+'。已保存至当前浏览器。':'登记成功但无法持久保存：'+name+'。请导出备份。'};
+el('goal-add-form').onsubmit=e=>{e.preventDefault();el('goal-entry-feedback').textContent='请连接 Notion 后登记目标。'};
 
 const tiers=[
  {id:'L0',name:'生存保障'},
@@ -534,7 +533,7 @@ async function loadCloud(){
    if(!readOnlyView)renderGoalCategoryList(activeHierarchy.goals);
    const goalCategory=el('new-goal-category'),previous=goalCategory.value;
    categoryOptions(goalCategory,'goals');
-   goalCategory.add(new Option('沿用预算归属',''),0);
+   goalCategory.add(new Option('请选择所属分类',''),0);
    goalCategory.value=[...goalCategory.options].some(option=>option.value===previous)?previous:'';
    categoryOptions(el('new-pain-tier'),'pains');
    if(!activeHierarchy.pains.some(node=>node.id===painTierFilter))painTierFilter=null;
@@ -612,14 +611,14 @@ async function withCloudSave(action,feedback){
 el('goal-add-form').onsubmit=async event=>{
  event.preventDefault();const feedback=el('goal-entry-feedback');
  if(!cloudReady){feedback.textContent='未连接 Notion，不能保存。';return}
- const branch=el('new-goal-branch').value,name=el('new-goal-name').value.trim(),raw=el('new-goal-budget').value.trim(),note=el('new-goal-note').value.trim();
+ const category=el('new-goal-category').value,name=el('new-goal-name').value.trim(),raw=el('new-goal-budget').value.trim(),note=el('new-goal-note').value.trim();
+ if(!category){feedback.textContent='请选择所属分类';el('new-goal-category').focus();return}
  if(!name){feedback.textContent='请填写目标名称';return}
  const budget=raw===''?null:Number(raw);
  if(budget!==null&&(!Number.isFinite(budget)||budget<0)){feedback.textContent='金额不能小于0';return}
  let createdId=null;
  await withCloudSave(async()=>{
-   const category=el('new-goal-category').value;
-   const result=await cloudApi('/api/goals','POST',{branch,name,budget,note,...(category?{category}:{})});
+   const result=await cloudApi('/api/goals','POST',{category,name,budget,note});
    el('new-goal-name').value='';el('new-goal-budget').value='';el('new-goal-note').value='';
    createdId=result.goal.id;return '✓ 已登记 '+name+'，并保存到 Notion 云端。';
  },feedback);

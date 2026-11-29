@@ -30,6 +30,12 @@ if(html.includes('id="category-code"')||html.includes('id="category-code-row"')|
 for(const name of ['numberGoalCategories','CATEGORY_PREFIX','function goalCategory(','function changeCategory(']){
  if(!worker.includes(name))throw Error(`底层分类关系功能不存在: ${name}`);
 }
+if(html.includes('new-goal-branch')||html.includes('沿用预算归属'))throw Error('新增目标不应再要求单独预算归属');
+if(!html.includes("{category,name,budget,note}")||!worker.includes('function budgetBranchForCategory('))throw Error('所属分类单选登记功能缺失');
+const classifySource=worker.slice(worker.indexOf('function budgetBranchForCategory('),worker.indexOf('function requireCategory('));
+const classify=vm.runInNewContext(classifySource+';budgetBranchForCategory');
+const sampleCategories=[{id:'G002',parent:'V1.8'},{id:'sub',parent:'G002'},{id:'deep',parent:'sub'},{id:'G003',parent:'V1.8'},{id:'other',parent:'V1.8'}];
+if(classify('deep',sampleCategories)!=='G002'||classify('G003',sampleCategories)!=='G003'||classify('other',sampleCategories)!=='G001'||classify('V1.8',sampleCategories)!=='G001')throw Error('所属分类推导财务归属失败');
 if(html.includes('id="category-order"'))throw Error('分类编辑器不应继续提供手工排序字段');
 if(/(?:ntn_|secret_)[a-zA-Z0-9]{20,}/.test(html+worker))throw Error('疑似将 Notion 密钥写入了 GitHub 源码');
 for(const match of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi))new vm.Script(match[1]);
