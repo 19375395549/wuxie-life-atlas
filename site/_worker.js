@@ -13,7 +13,7 @@ const defaultPainParent=id=>id==='L0'?'P0':'P1';
 const CATEGORY_PREFIX='CAT:';
 const GOAL_ROOT='V1.8';
 const DEFAULT_GOALS=[
-  ['G001','现金财富积累目标',GOAL_ROOT],['G002','生活物质与消费目标',GOAL_ROOT],
+  ['G001','收入计划',GOAL_ROOT],['G002','生活物质与消费目标',GOAL_ROOT],
   ['G003','投资资产目标',GOAL_ROOT],['A','食品、服饰及温饱保障','G002'],
   ['B','房产、交通及数码设备','G002'],['C','健康与运动','G002'],
   ['D','AI、办公软件及数字服务','G002']
@@ -91,8 +91,47 @@ function budgetBranchForCategory(category,categories){
     if(['G001','G002','G003'].includes(id))return id;
     seen.add(id);
   }
-  // Independent custom/root categories do not contribute to consumption or investment.
+  // This fallback only chooses a legacy ID prefix; financeKindForCategory determines financial totals.
   return 'G001';
+}
+// All amounts follow the current category hierarchy; legacy codes are identifiers only.
+function financeKindForCategory(category,categories){
+  const byId=new Map(categories.map(node=>[node.id,node]));
+  const seen=new Set();
+  for(let id=category;id&&!seen.has(id);id=byId.get(id)?.parent){
+    if(id==='G001')return 'income';
+    if(id==='G002')return 'consumption';
+    if(id==='G003')return 'investment';
+    seen.add(id);
+  }
+  return 'other';
+}
+function financialSummary(goals,categories){
+  const blank=()=>({plannedIncome:0,plannedExpense:0,actualIncome:0,actualExpense:0,incomeCount:0,expenseCount:0,actualIncomeCount:0,actualExpenseCount:0,unknownPlan:0});
+  const totals=blank(),categoryTotals=Object.fromEntries(categories.map(n=>[n.id,blank()]));
+  categoryTotals[GOAL_ROOT]=blank();
+  const byId=new Map(categories.map(n=>[n.id,n]));
+  let consumption=0,investment=0,otherExpense=0;
+  function accumulate(t,g){
+    const income=g.financeKind==='income';
+    const plan=income?'plannedIncome':'plannedExpense',actual=income?'actualIncome':'actualExpense';
+    const count=income?'incomeCount':'expenseCount',actualCount=income?'actualIncomeCount':'actualExpenseCount';
+    t[count]++;
+    if(Number.isFinite(g.budget))t[plan]+=g.budget;else t.unknownPlan++;
+    if(Number.isFinite(g.actual)){t[actual]+=g.actual;t[actualCount]++;}
+  }
+  for(const g of goals){
+    accumulate(totals,g);
+    if(g.financeKind==='consumption')consumption+=g.budget??0;
+    else if(g.financeKind==='investment')investment+=g.budget??0;
+    else if(g.financeKind==='other')otherExpense+=g.budget??0;
+    const seen=new Set();
+    for(let id=g.category;id&&!seen.has(id);id=byId.get(id)?.parent){
+      seen.add(id);if(categoryTotals[id])accumulate(categoryTotals[id],g);
+    }
+    if(!seen.has(GOAL_ROOT))accumulate(categoryTotals[GOAL_ROOT],g);
+  }
+  return {...totals,consumption,investment,otherExpense,wealthFreedom:totals.actualIncome-totals.actualExpense,categoryTotals};
 }
 function requireCategory(kind,id,categories,allowRoot=false){
   const root=kind==='goals'?GOAL_ROOT:'';
@@ -219,13 +258,13 @@ async function state(env){
   const goalRoot={id:GOAL_ROOT,name:readPlain(rootPage?.properties?.[GOAL_FIELDS.name]).trim()||'无邪人生目标树',pageId:rootPage?.id};
   const hierarchy={goals:categoriesFromPages('goals',goalPages),pains:categoriesFromPages('pains',painPages)};
   const goals=goalPages.map(asGoal).filter(g=>GOAL_CODE.test(g.id)||(g.id===g.pageId&&g.name.trim()))
-    .map(goal=>({...goal,category:goalCategory(goal,hierarchy.goals)})).sort(compareGoals);
+    .map(goal=>{const category=goalCategory(goal,hierarchy.goals);return {...goal,category,financeKind:financeKindForCategory(category,hierarchy.goals)};}).sort(compareGoals);
   const byId=Object.fromEntries(goals.map(g=>[g.pageId,g.id]));
   const pains=painPages.map(p=>asPain(p,byId)).filter(p=>/^P\d{3,}$/.test(p.id)).map(pain=>{
     const category=pain.tier.startsWith(CATEGORY_PREFIX)?pain.tier.slice(CATEGORY_PREFIX.length):pain.tier;
     return {...pain,category:hierarchy.pains.some(node=>node.id===category)?category:'P1'};
   }).sort((a,b)=>a.id.localeCompare(b.id,'en',{numeric:true})||a.pageId.localeCompare(b.pageId,'en'));
-  return {ok:true,version:'V2.0.3',goals,pains,hierarchy,goalRoot,summary:{goalCount:goals.length,painCount:pains.length,consumption:goals.filter(x=>x.branch==='G002').reduce((a,x)=>a+(x.budget||0),0),investment:goals.filter(x=>x.branch==='G003').reduce((a,x)=>a+(x.budget||0),0)}};
+  return {ok:true,version:'V2.0.3',goals,pains,hierarchy,goalRoot,summary:{goalCount:goals.length,painCount:pains.length,...financialSummary(goals,hierarchy.goals)}};
 }
 function compareGoals(a,b){
   const left=a.budget,right=b.budget;

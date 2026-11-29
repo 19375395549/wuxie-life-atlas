@@ -36,6 +36,14 @@ const classifySource=worker.slice(worker.indexOf('function budgetBranchForCatego
 const classify=vm.runInNewContext(classifySource+';budgetBranchForCategory');
 const sampleCategories=[{id:'G002',parent:'V1.8'},{id:'sub',parent:'G002'},{id:'deep',parent:'sub'},{id:'G003',parent:'V1.8'},{id:'other',parent:'V1.8'}];
 if(classify('deep',sampleCategories)!=='G002'||classify('G003',sampleCategories)!=='G003'||classify('other',sampleCategories)!=='G001'||classify('V1.8',sampleCategories)!=='G001')throw Error('所属分类推导财务归属失败');
+for(const name of ['id="wealth-freedom"','function renderFinancialDashboard(','categoryTotals'])if(!html.includes(name))throw Error('财务汇总页面缺失: '+name);
+if(html.includes("['启动期','储备期'"))throw Error('不应再生成旧现金阶段');
+const financeSource=worker.slice(worker.indexOf('function financeKindForCategory('),worker.indexOf('function requireCategory('));
+const finance=vm.runInNewContext("const GOAL_ROOT='V1.8';"+financeSource+';({financeKindForCategory,financialSummary})');
+const financialCategories=[{id:'G001',parent:'V1.8'},{id:'job',parent:'G001'},{id:'G002',parent:'V1.8'},{id:'food',parent:'G002'},{id:'G003',parent:'V1.8'},{id:'other',parent:'V1.8'},{id:'sub',parent:'other'}];
+const financialRows=[{category:'G001',budget:1000000000,actual:null},{category:'job',budget:100,actual:90},{category:'food',budget:50,actual:20},{category:'G003',budget:30,actual:10},{category:'sub',budget:15,actual:5},{category:'V1.8',budget:5,actual:null}].map(g=>({...g,financeKind:finance.financeKindForCategory(g.category,financialCategories)}));
+const result=finance.financialSummary(financialRows,financialCategories);
+if(result.plannedIncome!==1000000100||result.plannedExpense!==100||result.actualIncome!==90||result.actualExpense!==35||result.wealthFreedom!==55||result.categoryTotals.G001.plannedIncome!==1000000100||result.categoryTotals.other.plannedExpense!==15||result.categoryTotals['V1.8'].plannedExpense!==100)throw Error('财务分类递归汇总失败');
 if(html.includes('id="category-order"'))throw Error('分类编辑器不应继续提供手工排序字段');
 if(/(?:ntn_|secret_)[a-zA-Z0-9]{20,}/.test(html+worker))throw Error('疑似将 Notion 密钥写入了 GitHub 源码');
 for(const match of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi))new vm.Script(match[1]);

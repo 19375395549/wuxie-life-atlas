@@ -71,7 +71,7 @@ if (readOnlyView) document.documentElement.dataset.readOnly = '';
  <button type="button" id="sync-notion-now" class="primary" aria-label="从 Notion 读取最新数据">↻ 从 Notion 刷新</button>
  <span id="cloud-sync-time" class="dim" style="font-size:12px" role="status" aria-live="polite">尚未完成云端读取</span>
  <small class="dim" style="letter-spacing:0">前台每60秒检查 · 返回网页时检查</small>
-</div><h1 id="atlas-title">无邪人生目标树</h1><p>60 年终身预算 · 目标星图 × 痛点金字塔　<span class="eyebrow">LIFETIME BUDGET ATLAS</span></p><div class="entry-actions" id="entry-actions"><button type="button" class="primary" id="open-goal-entry">＋ 登记新目标</button><button type="button" class="primary" id="open-pain-entry">＋ 登记新痛点</button><span class="entry-hint">点击后展开表单；填写目标或痛点名称，再点“确认登记”。</span><span class="save-state" id="save-state" role="status" aria-live="polite">正在检测保存方式…</span></div><div class="status-helper" id="run-status" role="status" aria-live="polite"><b>交互状态：</b><span id="run-status-text" class="warning">尚未确认可用。如果点击登记无反应，请先下载 HTML 文件，使用 Windows 上的 Chrome 打开本地文件；不要直接在聊天文件预览中填写。</span><button type="button" id="run-self-check">检测按钮是否能响应</button></div><div class="stats"><div class="box"><span>60 年工资收入假设</span><strong id="income-total">—</strong></div><div class="box"><span>终身消费预算</span><strong id="budget-total">816.87 万</strong></div><div class="box"><span>温饱保障目标</span><strong>100 万</strong></div><div class="box"><span>已录入实际值 / 具体目标</span><strong id="count">— / 30</strong></div></div>
+</div><h1 id="atlas-title">无邪人生目标树</h1><p>60 年终身预算 · 目标星图 × 痛点金字塔　<span class="eyebrow">LIFETIME BUDGET ATLAS</span></p><div class="entry-actions" id="entry-actions"><button type="button" class="primary" id="open-goal-entry">＋ 登记新目标</button><button type="button" class="primary" id="open-pain-entry">＋ 登记新痛点</button><span class="entry-hint">点击后展开表单；填写目标或痛点名称，再点“确认登记”。</span><span class="save-state" id="save-state" role="status" aria-live="polite">正在检测保存方式…</span></div><div class="status-helper" id="run-status" role="status" aria-live="polite"><b>交互状态：</b><span id="run-status-text" class="warning">尚未确认可用。如果点击登记无反应，请先下载 HTML 文件，使用 Windows 上的 Chrome 打开本地文件；不要直接在聊天文件预览中填写。</span><button type="button" id="run-self-check">检测按钮是否能响应</button></div><div class="stats"><div class="box"><span>计划收入</span><strong id="income-total">—</strong><small id="income-breakdown">收入明细待同步</small></div><div class="box"><span>终身消费预算</span><strong id="budget-total">—</strong><small id="expense-breakdown">支出分类待同步</small></div><div class="box"><span>财富自由度（实际收入 − 实际支出）</span><strong id="wealth-freedom">—</strong><small id="actual-breakdown">实际数据待确认</small></div><div class="box"><span>已录入实际值 / 具体目标</span><strong id="count">—</strong></div></div>
 <section class="panel pain-panel" id="pain-section">
   <div class="row between"><div><span class="section-kicker">PAIN → GOAL / PROBLEM ATLAS</span><h2>痛点金字塔</h2></div><small id="pain-count-note">20 个痛点</small></div>
   <div class="pain-layout">
@@ -104,7 +104,7 @@ if (readOnlyView) document.documentElement.dataset.readOnly = '';
 <label>目标预算/金额（元，可不填）<input id="new-goal-budget" type="number" min="0" step="0.01" placeholder="待确认"></label>
 <label>说明（选填）<input id="new-goal-note" maxlength="250" placeholder="数量、周期或交付条件"></label>
 <button class="primary" type="button" id="confirm-goal-add">确认登记新目标</button></form><div class="entry-error" id="goal-entry-feedback" role="status" aria-live="polite"></div>
-<p class="tiny">点击登记簿中的条目可修改或删除。金额留空表示「待确认」。</p><p class="entry-feedback-info">若按钮点击后没有任何反馈：若无法登记，请查看网页顶部的云端连接状态；本版必须在线登录才能写入 Notion。</p></details></details></section><section class="panel"><details><summary>60 年资金推演 <small>　SCENARIO LAB</small></summary><p>修改月薪会更新顶部收入假设和本次推演。新增目标金额计入推演；未定预算不计入。</p><label>假设税后月薪（元） <input id="salary" type="number" min="0" step="100" value="15000"></label><p id="scenario"></p><small>固定工资 × 720 个月；不计起始现金、通胀、收益、退休变化或未登记支出。均摊不代表实际购买能力。</small></details></section><footer class="row between"><div>当前正式源码 V2.0.3（基于已上线 V2.0.2）　｜　所有金额为人民币；Notion 是唯一云端数据源；原有历史不删除</div><div class="tools"><button id="exporter">导出全部登记</button><button id="importer">导入备份</button><a class="public-only" href="/">管理入口 · 需要登录</a><input type="file" id="file" accept=".json" hidden></div></footer><div id="msg" role="status"></div></main>
+<p class="tiny">点击登记簿中的条目可修改或删除。金额留空表示「待确认」。</p><p class="entry-feedback-info">若按钮点击后没有任何反馈：若无法登记，请查看网页顶部的云端连接状态；本版必须在线登录才能写入 Notion。</p></details></details></section><section class="panel"><details><summary>60 年资金推演 <small>　SCENARIO LAB</small></summary><p>独立工资情景测算，不计入顶部计划收入或实际收入。支出读取全部支出分类，空金额待确认。</p><label>假设税后月薪（元） <input id="salary" type="number" min="0" step="100" value="15000"></label><p id="scenario"></p><small>固定工资 × 720 个月；不计起始现金、通胀、收益、退休变化或未登记支出。均摊不代表实际购买能力。</small></details></section><footer class="row between"><div>当前正式源码 V2.0.3（基于已上线 V2.0.2）　｜　所有金额为人民币；Notion 是唯一云端数据源；原有历史不删除</div><div class="tools"><button id="exporter">导出全部登记</button><button id="importer">导入备份</button><a class="public-only" href="/">管理入口 · 需要登录</a><input type="file" id="file" accept=".json" hidden></div></footer><div id="msg" role="status"></div></main>
 <dialog id="record-editor" aria-labelledby="record-title">
  <form id="record-form">
   <h2 id="record-title"></h2>
@@ -135,10 +135,9 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 function add(id,name,parent,budget,note,measure){let node={id,name,parent,budget,note,measure,children:[]};nodes.set(id,node);if(parent)nodes.get(parent).children.push(node);if(measure)goals.push(node);return node}
 const defaultGoalRootName=el('atlas-title').textContent;
 const root=add('V1.8',defaultGoalRootName,null,null,'原有 30 项具体目标继续保留，可新增目标，并用痛点金字塔关联。');
-add('G001','现金财富积累目标',root.id,null,'一个现金目标，七个递进里程碑；里程碑金额不能相加。');add('G002','生活物质与消费目标',root.id,8168716,'消费登记共 26 项；不含温饱备用金及投资本金。');add('G003','投资资产目标',root.id,30000,'3 项目标本金，不是持仓市值或收益。');
-add('G001-01','现金财富增长','G001',1e9,'1,000 元是规划起点，不是已核实余额。按当前净现金核对各阶段。','当前可支配净现金');
-['启动期','储备期','积累期','百万现金阶段','财富扩张期','资本增长期','最终财富目标'].forEach((name,index)=>add('M0'+(index+1),name,'G001-01',10**(index+3),'同一现金目标的阶段门槛；100 万现金里程碑与温饱保障不构成两笔资金。'));
-add('A','食品、服饰及温饱保障','G002',1e6,'刚需 · 第一优先级。饮食与服饰 ¥837,000 已计入消费；另预留 ¥163,000，不是第 27 项消费，也不代表实际存款。');add('B','房产、交通及数码设备','G002',6668000,'7 项消费预算；购置、维护与换新均按原版假设。');add('C','健康与运动','G002',144000,'健身卡按年付均摊。');add('D','AI、办公软件及数字服务','G002',519716,'16 项。美元按原版参考汇率 6.6611 折算，沿用原登记金额，不是现价。');
+add('G001','收入计划',root.id,null,'登记具体收入项目，所有项目金额按分类汇总。');add('G002','生活物质与消费目标',root.id,8168716,'消费登记共 26 项；不含温饱备用金及投资本金。');add('G003','投资资产目标',root.id,30000,'3 项目标本金，不是持仓市值或收益。');
+add('G001-01','现金财富增长','G001',1e9,'计划收入项目；金额可按实际计划调整。','累计实际收入');
+add('A','食品、服饰及温饱保障','G002',837000,'按实际登记项目汇总，不加入未登记备用金。');add('B','房产、交通及数码设备','G002',6668000,'7 项消费预算；购置、维护与换新均按原版假设。');add('C','健康与运动','G002',144000,'健身卡按年付均摊。');add('D','AI、办公软件及数字服务','G002',519716,'16 项。美元按原版参考汇率 6.6611 折算，沿用原登记金额，不是现价。');
 const expenses=[['别墅',4200000,'购置 300 万元，维护 2 万元/年'],['特斯拉',2100000,'25 万元/辆，每 10 年更换，维护 1 万元/年'],['台式电脑',80000,'8,000 元，每 6 年更换'],['笔记本电脑',72000,'6,000 元，每 5 年更换'],['平板电脑',36000,'3,000 元，每 5 年更换'],['国际版苹果手机',90000,'6,000 元，每 4 年更换'],['谷歌AI手机',90000,'6,000 元，每 4 年更换'],['饮食',657000,'刚需 · 30 元/天，以每年 365 天计算'],['服饰',180000,'刚需 · 3,000 元/年（暂估）'],['健身卡',144000,'2,400 元/年'],['ChatGPT Plus',95920,'20 美元/月'],['Notion 商业版',95920,'20 美元/月'],['Runway会员',57552,'12 美元/月'],['剪映 SVIP',42480,'59 元/月'],['Claude Pro',79933,'200 美元/年'],['Gemini Plus',47912,'9.99 美元/月'],['小卡健康永久会员',99,'一次性价格 99 元'],['一刻相册',6480,'108 元/年'],['百度网盘',17880,'298 元/年'],['夸克网盘',18000,'300 元/年'],['阿里云盘',11880,'198 元/年'],['123云盘',12180,'203 元/年'],['Google云盘',0,'假设已含于套餐，非确认永久免费'],['OneDrive',0,'假设已含于套餐，非确认永久免费'],['Office家庭版',29880,'498 元/年'],['VPN会员',3600,'15 元/3个月']];expenses.forEach(([name,budget,note],index)=>add('G002-'+String(index+1).padStart(2,'0'),name,index<7?'B':index<9?'A':index===9?'C':'D',budget,note+'。金额按 V1.7 规划口径，未核实部分为暂估。','累计实际支出'));
 ['加密货币','黄金','美股'].forEach((name,index)=>add('G003-0'+(index+1),name,'G003',10000,'本金目标；不计收益，不并入消费预算。','实际投入本金'));
 const key='wuxie-goal-twin-v17-actuals',valid=(id,amount)=>nodes.get(id)?.measure&&Number.isFinite(amount)&&amount>=0&&amount<=Number.MAX_SAFE_INTEGER/100;let records={},focus=root,selected=root,yaw=0,pitch=.13,zoom=1,hits=[];try{if(!readOnlyView){const stored=JSON.parse(localStorage.getItem(key)||'{}');for(const [id,value] of Object.entries(stored))if(valid(id,value))records[id]=value}}catch{el('msg').textContent='浏览器存储不可用或无法读取旧记录，请使用备份。'}
@@ -149,19 +148,19 @@ function editRegisteredGoal(id){
  openRecordEditor('goals',id);
 }
 function button(name,handler){const newButton=document.createElement('button');newButton.textContent=name;newButton.onclick=handler;return newButton}
-function detail(){const n=selected, actual=records[n.id],crumb=[];let ancestor=n;while(ancestor){crumb.unshift(ancestor.name);ancestor=nodes.get(ancestor.parent)}const side=el('detail');side.innerHTML=`<small class="eyebrow">节点详情</small><h2>${esc(n.name)}</h2><small class="dim">${esc(crumb.join(' › '))}</small><p>${esc(n.note)}</p>`;if(n.budget!=null)side.innerHTML+=`<label>${n.id==='A'?'含备用金的保障目标':n.id.startsWith('G002')||['B','C','D'].includes(n.id)?'60 年消费预算':n.id.startsWith('M')?'现金阶段门槛':'目标金额'}</label><div class="amount">${money(n.budget)}</div>`;if(n.measure){
+function detail(){const n=selected, actual=records[n.id],crumb=[];let ancestor=n;while(ancestor){crumb.unshift(ancestor.name);ancestor=nodes.get(ancestor.parent)}const side=el('detail');side.innerHTML=`<small class="eyebrow">节点详情</small><h2>${esc(n.name)}</h2><small class="dim">${esc(crumb.join(' › '))}</small><p>${esc(n.note)}</p>`;if(n.budget!=null)side.innerHTML+=`<label>${n.categoryNode?'分类计划金额':n.financeKind==='income'?'计划收入':'计划支出 / 目标金额'}</label><div class="amount">${money(n.budget)}</div>`;if(n.financeTotals){const t=n.financeTotals;side.insertAdjacentHTML('beforeend',`<p>计划收入 ${money(t.plannedIncome)} · 计划支出 ${money(t.plannedExpense)}</p><p>已登记实际收入 ${money(t.actualIncome)} · 已登记实际支出 ${money(t.actualExpense)}</p><p class="tiny">实际值已录入 ${t.actualIncomeCount+t.actualExpenseCount} / ${t.incomeCount+t.expenseCount} 项；空值待确认。</p>`)}if(n.measure){
  const comparison=actual===undefined?'尚无实际记录':
    n.budget==null?'目标金额待确认':
-   n.budget===0?(actual===0?'已记录零支出':'已发生套餐外支出'):
-   n.id.startsWith('G002')?'预算使用率 '+(actual/n.budget*100).toFixed(1)+'%（不是完成率）':
+   n.budget===0?(actual===0?'已记录零金额':'实际金额已超出零计划'):
+   n.financeKind!=='income'?'预算使用率 '+(actual/n.budget*100).toFixed(1)+'%（不是完成率）':
    '目标达成比例 '+(actual/n.budget*100).toFixed(2)+'%';
  side.innerHTML+=`<p>${comparison}${actual===undefined?'':' · 实际金额 '+money(actual)}</p>`;
 }
-if(n.id.startsWith('M')){const balance=records['G001-01'];side.insertAdjacentHTML('beforeend',`<p>实际状态：${balance===undefined?'待确认':balance>=n.budget?'已达门槛':'未达门槛'}</p>`)}if(n.children.length){side.insertAdjacentHTML('beforeend',`<h3>下一级 <small> / ${n.children.length}</small></h3><div id="children"></div>`);n.children.forEach(child=>el('children').append(button(child.name+'　›',()=>route(child.id))))}el('back').disabled=!n.parent}
+if(n.children.length){side.insertAdjacentHTML('beforeend',`<h3>下一级 <small> / ${n.children.length}</small></h3><div id="children"></div>`);n.children.forEach(child=>el('children').append(button(child.name+'　›',()=>route(child.id))))}el('back').disabled=!n.parent}
 function budgetOrder(left,right){const a=left.budget,b=right.budget;return Number(b!=null)-Number(a!=null)||(b??0)-(a??0)||left.id.localeCompare(right.id,'en',{numeric:true})}
 function goalPath(n){const parts=[],seen=new Set();let parent=nodes.get(n?.parent);while(parent&&!seen.has(parent.id)&&parent!==root){seen.add(parent.id);parts.unshift(parent.name);parent=nodes.get(parent.parent)}return parts.join(' › ')||root.name}
 function underGoalCategory(n,id){if(!id)return true;const seen=new Set();let parent=nodes.get(n.parent);while(parent&&!seen.has(parent.id)){if(parent.id===id)return true;seen.add(parent.id);parent=nodes.get(parent.parent)}return false}
-function register(){const query=el('q').value.trim().toLowerCase();const matches=goals.filter(n=>underGoalCategory(n,el('filter').value)&&(goalPath(n)+' '+n.name).toLowerCase().includes(query)).sort(budgetOrder);el('matches').textContent=matches.length+' 项 · 按预算从高到低';el('register').replaceChildren(...matches.map(n=>{const item=button('',()=>editRegisteredGoal(n.id));item.className='item';item.innerHTML=`<span><small class="dim">${esc(goalPath(n))}</small><br>${esc(n.name)}</span><small>${n.budget==null?'预算待填写':money(n.budget)}</small>`;return item}));if(!matches.length)el('register').textContent='没有匹配的目标。'}
+function register(){const query=el('q').value.trim().toLowerCase();const matches=goals.filter(n=>underGoalCategory(n,el('filter').value)&&(goalPath(n)+' '+n.name).toLowerCase().includes(query)).sort(budgetOrder);el('matches').textContent=matches.length+' 项 · 按预算从高到低';el('register').replaceChildren(...matches.map(n=>{const item=button('',()=>editRegisteredGoal(n.id));item.className='item';item.innerHTML=`<span><small class="dim">${esc(goalPath(n))}</small><br>${esc(n.name)}</span><small>${n.budget==null?'金额待填写':money(n.budget)}</small>`;return item}));if(!matches.length)el('register').textContent='没有匹配的目标。'}
 function refresh(){el('count').textContent=Object.keys(records).length+' / '+goals.length;detail();register();draw()}
 function simulate(){const salary=el('salary').valueAsNumber;el('scenario').textContent=Number.isFinite(salary)&&salary>=0?`每月仅扣消费后：${money(salary-8168716/720)}　｜　60 年扣除消费及投资本金后：${money(salary*720-8198716)}　｜　再预留温饱备用金后：${money(salary*720-8361716)}`:'请输入非负月薪。'}el('salary').oninput=simulate;simulate();el('filter').onchange=register;el('q').oninput=register;el('home').onclick=()=>route(root.id);el('back').onclick=()=>selected.parent&&route(selected.parent);
 el('exporter').onclick=()=>{const anchor=document.createElement('a');const url=URL.createObjectURL(new Blob([JSON.stringify({version:'V1.7',records},null,2)],{type:'application/json'}));anchor.href=url;anchor.download='无邪目标树-V1.7-实际记录.json';anchor.click();setTimeout(()=>URL.revokeObjectURL(url),2000)};el('importer').onclick=()=>el('file').click();el('file').onchange=async()=>{try{const file=el('file').files[0];if(!file)return;if(file.size>100000)throw Error();const data=JSON.parse(await file.text());if(data.version!=='V1.7'||!data.records||typeof data.records!=='object'||Array.isArray(data.records)||Object.entries(data.records).some(([id,val])=>!valid(id,val)))throw Error();if(Object.keys(data.records).some(id=>id in records&&records[id]!==data.records[id])&&!confirm('备份含不同的实际值，要覆盖这些同一目标的记录吗？'))return;Object.assign(records,data.records);save()}catch{el('msg').textContent='无法读取备份：请使用 V1.7 导出的有效记录。'}finally{el('file').value=''}};
@@ -241,7 +240,19 @@ customGoals=registeredGoals;
 const v17saved=loadJson(key,{});if(v17saved&&typeof v17saved==='object')for(const [id,val] of Object.entries(v17saved))if(valid(id,val))records[id]=val;
 function allBudget(){return originalBudget+customGoals.reduce((sum,g)=>sum+(g.parent==='G002'&&g.budget!=null?g.budget:0),0)}
 function allInvestment(){return originalInvestment+customGoals.reduce((sum,g)=>sum+(g.parent==='G003'&&g.budget!=null?g.budget:0),0)}
-function updateBudgetView(){if(nodes.has('G002'))nodes.get('G002').budget=allBudget();if(nodes.has('G003'))nodes.get('G003').budget=allInvestment();el('budget-total').textContent=formatWan(allBudget());el('goal-count-note').textContent=' GOAL INDEX / '+goals.length;root.note=root.children.filter(node=>!node.measure).length+' 个顶层分支、'+goals.length+' 项具体目标；额外登记 '+customGoals.length+' 项。'}
+function updateBudgetView(){
+ el('goal-count-note').textContent=' '+goals.length+' 项具体目标';
+ root.note=root.children.filter(node=>node.categoryNode).length+' 个分类分支、'+goals.length+' 项具体目标；按分类汇总收入与支出。';
+}
+function renderFinancialDashboard(s){
+ el('income-total').textContent=formatWan(s.plannedIncome);
+ el('income-breakdown').textContent=s.incomeCount+' 项收入计划';
+ el('budget-total').textContent=formatWan(s.plannedExpense);
+ el('expense-breakdown').textContent='生活 '+formatWan(s.consumption)+' · 投资 '+formatWan(s.investment)+' · 其他 '+formatWan(s.otherExpense);
+ const actualCount=s.actualIncomeCount+s.actualExpenseCount,total=s.incomeCount+s.expenseCount;
+ el('wealth-freedom').textContent=actualCount?formatWan(s.wealthFreedom):'待确认';
+ el('actual-breakdown').textContent='收入 '+money(s.actualIncome)+' − 支出 '+money(s.actualExpense)+' · '+(actualCount===total&&total>0?'已全部录入':'仅已录入 '+actualCount+'/'+total+' 项');
+}
 function makeNextGoalId(branch){let high=0;for(const g of goals){const m=g.id.match(new RegExp('^'+branch+'-(\\d+)$'));if(m)high=Math.max(high,Number(m[1]))}return branch+'-'+String(high+1).padStart(2,'0')}
 el('goal-add-form').onsubmit=e=>{e.preventDefault();el('goal-entry-feedback').textContent='请连接 Notion 后登记目标。'};
 
@@ -325,14 +336,9 @@ function formatWan(amount){
 }
 function simulateV18(){
  const salary=el('salary').valueAsNumber;
- if(!Number.isFinite(salary)||salary<0){
-   el('income-total').textContent='—';
-   el('scenario').textContent='请输入非负月薪。';
-   return;
- }
- const income=salary*720,spending=allBudget(),invest=allInvestment();
- el('income-total').textContent=formatWan(income);
- el('scenario').textContent=`每月仅扣消费后：${money(salary-spending/720)}　｜　60 年扣除消费及投资本金后：${money(income-spending-invest)}　｜　再预留温饱备用金后：${money(income-spending-invest-163000)}`;
+ if(!Number.isFinite(salary)||salary<0){el('scenario').textContent='请输入非负月薪。';return;}
+ const spending=allBudget(),income=salary*720;
+ el('scenario').textContent='60 年工资假设：'+money(income)+' ｜ 月均支出后：'+money(salary-spending/720)+' ｜ 60 年扣除全部已登记计划支出后：'+money(income-spending);
 }
 el('salary').oninput=simulateV18;
 /* V1.8 备份含原 V1.7 实际值、新目标和痛点、增量关联。支持读回原 V1.7 备份。 */
@@ -443,6 +449,8 @@ function renderGoalCategoryList(categories){
    for(const category of byParent.get(parent)||[]){
      const row=document.createElement('li');
      row.append(button(category.name,()=>openCategoryEditor('goals',category.id)));
+     const t=nodes.get(category.id)?.financeTotals;
+     if(t){const info=document.createElement('small');info.textContent='　'+(t.incomeCount?'计划收入 '+money(t.plannedIncome)+' / 实际 '+money(t.actualIncome):'')+(t.incomeCount&&t.expenseCount?' ｜ ':'')+(t.expenseCount||!t.incomeCount?'计划支出 '+money(t.plannedExpense)+' / 实际 '+money(t.actualExpense):'')+' · '+(t.actualIncomeCount+t.actualExpenseCount)+'/'+(t.incomeCount+t.expenseCount)+' 项实际值';row.append(info);}
      if(byParent.has(category.id)){
        const children=document.createElement('ul');
        appendCategories(children,category.id);
@@ -530,7 +538,6 @@ async function loadCloud(){
     if(goalFilter.options.length&&goalFilter.options[0].value===root.id)goalFilter.remove(0);
     goalFilter.add(new Option('全部分类',''),0);
     goalFilter.value=[...goalFilter.options].some(option=>option.value===oldFilter)?oldFilter:'';
-   if(!readOnlyView)renderGoalCategoryList(activeHierarchy.goals);
    const goalCategory=el('new-goal-category'),previous=goalCategory.value;
    categoryOptions(goalCategory,'goals');
    goalCategory.add(new Option('请选择所属分类',''),0);
@@ -546,10 +553,6 @@ async function loadCloud(){
      selected=parent||root;focus=parent||root;
    }
    if(parent)parent.children=parent.children.filter(child=>child!==goal);
-   // 保留 G001-01 的里程碑节点结构，便于 Notion 恢复后显示。
-   if(goal.id==='G001-01'){
-     for(const child of goal.children)nodes.delete(child.id);
-   }
    nodes.delete(goal.id);
    const index=goals.indexOf(goal);if(index>=0)goals.splice(index,1);
  }
@@ -558,20 +561,16 @@ async function loadCloud(){
    if(!nodes.has(r.id)){
      add(r.id,r.name,nodes.has(parentId)?parentId:root.id,r.budget,r.note,r.branch==='G002'?'累计实际支出':r.branch==='G003'?'实际投入本金':'实际达成金额');
    }
-   const node=nodes.get(r.id);node.name=r.name;node.branch=r.branch||r.id.slice(0,4);node.budget=r.budget;node.note=r.note;
+   const node=nodes.get(r.id);node.name=r.name;node.branch=r.branch||r.id.slice(0,4);node.budget=r.budget;node.note=r.note;node.financeKind=r.financeKind;node.measure=r.financeKind==='income'?'累计实际收入':'累计实际支出';
    if(node.parent!==parentId||!nodes.get(parentId).children.includes(node)){
      const previous=nodes.get(node.parent);
      if(previous)previous.children=previous.children.filter(c=>c!==node);
      node.parent=parentId;nodes.get(parentId).children.push(node);
    }
-   if(r.id==='G001-01'&&!nodes.has('M01')){
-     const milestones=['启动期','储备期','积累期','百万现金阶段','财富扩张期','资本增长期','最终财富目标'];
-     milestones.forEach((name,index)=>add('M0'+(index+1),name,'G001-01',10**(index+3),'同一现金目标的阶段门槛；不重复计算本金。'));
-   }
  }
  goals.sort(budgetOrder);
  // 汇总完全使用 Notion 返回值，不使用 HTML 中的旧静态预算。
- allBudget=()=>cloudSnapshot.summary.consumption;
+ allBudget=()=>cloudSnapshot.summary.plannedExpense;
  allInvestment=()=>cloudSnapshot.summary.investment;
  customGoals=data.goals.filter(g=>g.id!==g.pageId&&!coreGoalId(g.id)).map(g=>({id:g.id,name:g.name,parent:g.branch,budget:g.budget,note:g.note}));
  for(const k of Object.keys(records))delete records[k];
@@ -580,10 +579,12 @@ async function loadCloud(){
  extraPains=[];
  painLinks={};for(const p of data.pains)painLinks[p.id]=p.links||[];
  if(!painById(painFocus))painFocus=data.pains[0]?.id??null;
- // 子分组预算跟随 Notion 明细修改；A 组额外保留 163000 元温饱备用金假设。
- const subtotal=id=>(nodes.get(id)?.children||[]).reduce((sum,node)=>sum+(node.categoryNode?subtotal(node.id):node.budget||0),0);
- for(const id of ['B','C','D'])if(nodes.has(id))nodes.get(id).budget=subtotal(id);
- if(nodes.has('A'))nodes.get('A').budget=subtotal('A')+163000;
+ // All category totals come from the same server-side recursive aggregation.
+ for(const [id,t] of Object.entries(data.summary.categoryTotals||{})){
+   const n=nodes.get(id);if(!n)continue;n.financeTotals=t;n.budget=id===root.id?null:t.plannedIncome+t.plannedExpense;
+ }
+ if(activeHierarchy&&!readOnlyView)renderGoalCategoryList(activeHierarchy.goals);
+ renderFinancialDashboard(data.summary);
  updateBudgetView();renderPain();refresh();simulateV18();
  cloudReady=true;
  lastCloudRefreshAt=Date.now();
@@ -737,8 +738,8 @@ function openRecordEditor(kind,id){
      input.type='number';input.min='0';input.max='10000000000000';input.step='any';
      return field(label,input,value);
    };
-   budget=currency('预算人民币',item.budget);
-   actual=currency('实际金额',item.actual);
+   budget=currency(item.financeKind==='income'?'计划收入（元）':'计划支出（元）',item.budget);
+   actual=currency(item.financeKind==='income'?'实际收入（元）':'实际支出（元）',item.actual);
  }else{
    const group=document.createElement('fieldset'),legend=document.createElement('legend');
    legend.textContent='关联目标';group.append(legend);
