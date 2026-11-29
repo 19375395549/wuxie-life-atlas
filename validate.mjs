@@ -44,6 +44,13 @@ const financialCategories=[{id:'G001',parent:'V1.8'},{id:'job',parent:'G001'},{i
 const financialRows=[{category:'G001',budget:1000000000,actual:null},{category:'job',budget:100,actual:90},{category:'food',budget:50,actual:20},{category:'G003',budget:30,actual:10},{category:'sub',budget:15,actual:5},{category:'V1.8',budget:5,actual:null}].map(g=>({...g,financeKind:finance.financeKindForCategory(g.category,financialCategories)}));
 const result=finance.financialSummary(financialRows,financialCategories);
 if(result.plannedIncome!==1000000100||result.plannedExpense!==100||result.actualIncome!==90||result.actualExpense!==35||result.wealthFreedom!==55||result.categoryTotals.G001.plannedIncome!==1000000100||result.categoryTotals.other.plannedExpense!==15||result.categoryTotals['V1.8'].plannedExpense!==100)throw Error('财务分类递归汇总失败');
+const labelSource=html.slice(html.indexOf('function goalAmountLabels('),html.indexOf('function updateNewGoalAmountLabel('));
+const labelsFor=vm.runInNewContext(labelSource+';goalAmountLabels');
+for(const category of ['G001','job','G002','food','G003','other','sub','V1.8']){
+ const labels=labelsFor(category,financialCategories),income=finance.financeKindForCategory(category,financialCategories)==='income';
+ if(labels.planned!==(income?'计划收入（元）':'计划支出（元）')||labels.actual!==(income?'实际收入（元）':'实际支出（元）'))throw Error('分类金额标签与后端口径不一致: '+category);
+}
+if(!html.includes("goalCategory.addEventListener('change',updateEditorAmountLabels)")||!html.includes("el('new-goal-category').addEventListener('change',updateNewGoalAmountLabel)"))throw Error('缺少分类切换时的动态金额标签');
 if(html.includes('id="category-order"'))throw Error('分类编辑器不应继续提供手工排序字段');
 if(/(?:ntn_|secret_)[a-zA-Z0-9]{20,}/.test(html+worker))throw Error('疑似将 Notion 密钥写入了 GitHub 源码');
 for(const match of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi))new vm.Script(match[1]);

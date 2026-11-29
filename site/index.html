@@ -101,7 +101,7 @@ if (readOnlyView) document.documentElement.dataset.readOnly = '';
 <form id="goal-add-form" class="form-grid" novalidate>
 <label>所属分类<select id="new-goal-category" required><option value="">请选择所属分类</option></select></label>
 <label>新目标名称<input id="new-goal-name" required maxlength="100" placeholder="填写新目标"></label>
-<label>目标预算/金额（元，可不填）<input id="new-goal-budget" type="number" min="0" step="0.01" placeholder="待确认"></label>
+<label><span id="new-goal-amount-label">计划金额（元，可不填）</span><input id="new-goal-budget" type="number" min="0" step="0.01" placeholder="待确认"></label>
 <label>说明（选填）<input id="new-goal-note" maxlength="250" placeholder="数量、周期或交付条件"></label>
 <button class="primary" type="button" id="confirm-goal-add">确认登记新目标</button></form><div class="entry-error" id="goal-entry-feedback" role="status" aria-live="polite"></div>
 <p class="tiny">点击登记簿中的条目可修改或删除。金额留空表示「待确认」。</p><p class="entry-feedback-info">若按钮点击后没有任何反馈：若无法登记，请查看网页顶部的云端连接状态；本版必须在线登录才能写入 Notion。</p></details></details></section><section class="panel"><details><summary>60 年资金推演 <small>　SCENARIO LAB</small></summary><p>独立工资情景测算，不计入顶部计划收入或实际收入。支出读取全部支出分类，空金额待确认。</p><label>假设税后月薪（元） <input id="salary" type="number" min="0" step="100" value="15000"></label><p id="scenario"></p><small>固定工资 × 720 个月；不计起始现金、通胀、收益、退休变化或未登记支出。均摊不代表实际购买能力。</small></details></section><footer class="row between"><div>当前正式源码 V2.0.3（基于已上线 V2.0.2）　｜　所有金额为人民币；Notion 是唯一云端数据源；原有历史不删除</div><div class="tools"><button id="exporter">导出全部登记</button><button id="importer">导入备份</button><a class="public-only" href="/">管理入口 · 需要登录</a><input type="file" id="file" accept=".json" hidden></div></footer><div id="msg" role="status"></div></main>
@@ -382,6 +382,23 @@ const cloudEl=el('cloud-state');
 let cloudSnapshot=null,cloudReady=false,cloudBusy=false;
 let cloudSyncing=false,lastCloudRefreshAt=0;
 // 仅用于恢复 Notion 中原有目标的可视化分组，不会写入 Notion。
+// Match the Worker's category ancestry rules; do not use the previously saved financeKind.
+function goalAmountLabels(category,categories){
+ const byId=new Map(categories.map(node=>[node.id,node]));
+ const seen=new Set();
+ for(let id=category;id&&!seen.has(id);id=byId.get(id)?.parent){
+   if(id==='G001')return {planned:'计划收入（元）',actual:'实际收入（元）'};
+   if(id==='G002'||id==='G003')break;
+   seen.add(id);
+ }
+ return {planned:'计划支出（元）',actual:'实际支出（元）'};
+}
+function updateNewGoalAmountLabel(){
+ const category=el('new-goal-category').value;
+ const labels=goalAmountLabels(category,activeHierarchy?.goals||[]);
+ el('new-goal-amount-label').textContent=category?labels.planned+'（可不填）':'计划金额（元，可不填）';
+}
+el('new-goal-category').addEventListener('change',updateNewGoalAmountLabel);
 function categoryOptions(select,kind,excluded=null){
  const previous=select.value;
  const rootId=kind==='goals'?root.id:'';
@@ -542,6 +559,7 @@ async function loadCloud(){
    categoryOptions(goalCategory,'goals');
    goalCategory.add(new Option('请选择所属分类',''),0);
    goalCategory.value=[...goalCategory.options].some(option=>option.value===previous)?previous:'';
+   updateNewGoalAmountLabel();
    categoryOptions(el('new-pain-tier'),'pains');
    if(!activeHierarchy.pains.some(node=>node.id===painTierFilter))painTierFilter=null;
  }
@@ -738,8 +756,15 @@ function openRecordEditor(kind,id){
      input.type='number';input.min='0';input.max='10000000000000';input.step='any';
      return field(label,input,value);
    };
-   budget=currency(item.financeKind==='income'?'计划收入（元）':'计划支出（元）',item.budget);
-   actual=currency(item.financeKind==='income'?'实际收入（元）':'实际支出（元）',item.actual);
+   const labels=goalAmountLabels(goalCategory.value,activeHierarchy?.goals||[]);
+   budget=currency(labels.planned,item.budget);
+   actual=currency(labels.actual,item.actual);
+   function updateEditorAmountLabels(){
+     const next=goalAmountLabels(goalCategory.value,activeHierarchy?.goals||[]);
+     budget.parentElement.firstChild.nodeValue=next.planned;
+     actual.parentElement.firstChild.nodeValue=next.actual;
+   }
+   goalCategory.addEventListener('change',updateEditorAmountLabels);
  }else{
    const group=document.createElement('fieldset'),legend=document.createElement('legend');
    legend.textContent='关联目标';group.append(legend);
