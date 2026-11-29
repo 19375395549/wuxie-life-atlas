@@ -5,11 +5,13 @@
  * Fail closed: if Access/JWT/settings are missing, the site and all APIs are blocked.
  */
 const VERSION='2025-09-03';
-const GOAL_FIELDS={name:'目标名称',id:'编号',branch:'类别',parent:'上级编号',budget:'预算人民币',type:'预算类型',actual:'实际金额',priority:'优先级',note:'说明'};
+const GOAL_FIELDS={name:'目标名称',id:'编号',branch:'类别',parent:'上级编号',budget:'预算人民币',type:'预算类型',actual:'实际金额',note:'说明'};
 const PAIN_FIELDS={name:'痛点名称',id:'编号',tier:'层级',links:'关联目标编号',relation:'对应目标',note:'备注'};
 const TIER_NAMES={'L0':'P0 生存保障','L1':'P1 经济与职业安全','L2':'P2 健康与生活','L3':'P3 资源与跨境能力','L4':'P4 情感与关系','L5':'P5 发展与商业'};
 const PAIN_LEVELS=new Map([['P0','P0 刚需'],['P1','P1 软需'],['P2','P2 无需']]);
 const defaultPainParent=id=>id==='L0'?'P0':'P1';
+const ORDER_FIELD='排列顺序';
+const ORDER_STEP=100;
 const CATEGORY_PREFIX='CAT:';
 const GOAL_ROOT='V1.8';
 const DEFAULT_GOALS=[
@@ -180,21 +182,70 @@ async function queryAll(env,id){
   return results;
 }
 const GOAL_CODE = /^G00[123]-\d{2,}$/;
-function asGoal(page){const p=page.properties||{};return {id:readPlain(p[GOAL_FIELDS.id]).trim() || page.id,pageId:page.id,name:readPlain(p[GOAL_FIELDS.name]),parent:readPlain(p[GOAL_FIELDS.parent]),branch:readSelect(p[GOAL_FIELDS.branch]),budget:numberOrNull(p[GOAL_FIELDS.budget]?.number),type:readSelect(p[GOAL_FIELDS.type]),actual:numberOrNull(p[GOAL_FIELDS.actual]?.number),priority:readSelect(p[GOAL_FIELDS.priority])||'待确认',note:readPlain(p[GOAL_FIELDS.note])};}
-function asPain(page,idByPage){const p=page.properties||{};const relation=p[PAIN_FIELDS.relation];const related=(relation?.relation||[]).map(x=>idByPage[x.id]).filter(Boolean);const listed=readPlain(p[PAIN_FIELDS.links]).split(/[，,\s]+/).filter(x=>/^G00[123]-\d{2,}$/.test(x));const tierName=readSelect(p[PAIN_FIELDS.tier]);const tier=Object.keys(TIER_NAMES).find(x=>TIER_NAMES[x]===tierName)||(tierName.startsWith(CATEGORY_PREFIX)?tierName:'L3');return {id:readPlain(p[PAIN_FIELDS.id]),pageId:page.id,name:readPlain(p[PAIN_FIELDS.name]),tier,note:readPlain(p[PAIN_FIELDS.note]),links:[...new Set(Array.isArray(relation?.relation)?related:listed)]};}
+function asGoal(page){const p=page.properties||{};const code=readPlain(p[GOAL_FIELDS.id]).trim();return {id:code||page.id,pageId:page.id,name:readPlain(p[GOAL_FIELDS.name]),parent:readPlain(p[GOAL_FIELDS.parent]),branch:readSelect(p[GOAL_FIELDS.branch])||(GOAL_CODE.test(code)?code.slice(0,4):''),budget:numberOrNull(p[GOAL_FIELDS.budget]?.number),type:readSelect(p[GOAL_FIELDS.type]),actual:numberOrNull(p[GOAL_FIELDS.actual]?.number),note:readPlain(p[GOAL_FIELDS.note]??p['备注']),order:numberOrNull(p[ORDER_FIELD]?.number)};}
+function asPain(page,idByPage){const p=page.properties||{};const relation=p[PAIN_FIELDS.relation];const related=(relation?.relation||[]).map(x=>idByPage[x.id]).filter(Boolean);const listed=readPlain(p[PAIN_FIELDS.links]).split(/[，,\s]+/).filter(x=>/^G00[123]-\d{2,}$/.test(x));const tierName=readSelect(p[PAIN_FIELDS.tier]);const tier=Object.keys(TIER_NAMES).find(x=>TIER_NAMES[x]===tierName)||(tierName.startsWith(CATEGORY_PREFIX)?tierName:'L3');return {id:readPlain(p[PAIN_FIELDS.id]),pageId:page.id,name:readPlain(p[PAIN_FIELDS.name]),tier,note:readPlain(p[PAIN_FIELDS.note]),order:numberOrNull(p[ORDER_FIELD]?.number),links:[...new Set(Array.isArray(relation?.relation)?related:listed)]};}
 async function state(env){
   const [goalPages,painPages]=await Promise.all([queryAll(env,env.NOTION_GOALS_SOURCE_ID),queryAll(env,env.NOTION_PAINS_SOURCE_ID)]);
   const rootPage=goalPages.find(page=>readPlain(page.properties?.[GOAL_FIELDS.id])===CATEGORY_PREFIX+GOAL_ROOT);
   const goalRoot={id:GOAL_ROOT,name:readPlain(rootPage?.properties?.[GOAL_FIELDS.name]).trim()||'无邪人生目标树',pageId:rootPage?.id};
   const hierarchy={goals:categoriesFromPages('goals',goalPages),pains:categoriesFromPages('pains',painPages)};
   const goals=goalPages.map(asGoal).filter(g=>GOAL_CODE.test(g.id)||(g.id===g.pageId&&g.name.trim()))
-    .map(goal=>({...goal,category:goalCategory(goal,hierarchy.goals)}));
+    .map(goal=>({...goal,category:goalCategory(goal,hierarchy.goals)})).sort(compareRows);
   const byId=Object.fromEntries(goals.map(g=>[g.pageId,g.id]));
   const pains=painPages.map(p=>asPain(p,byId)).filter(p=>/^P\d{3,}$/.test(p.id)).map(pain=>{
     const category=pain.tier.startsWith(CATEGORY_PREFIX)?pain.tier.slice(CATEGORY_PREFIX.length):pain.tier;
     return {...pain,category:hierarchy.pains.some(node=>node.id===category)?category:'P1'};
-  });
+  }).sort(compareRows);
   return {ok:true,version:'V2.0.3',goals,pains,hierarchy,goalRoot,summary:{goalCount:goals.length,painCount:pains.length,consumption:goals.filter(x=>x.branch==='G002').reduce((a,x)=>a+(x.budget||0),0),investment:goals.filter(x=>x.branch==='G003').reduce((a,x)=>a+(x.budget||0),0)}};
+}
+function compareRows(a,b){
+  const left=a.order??Infinity,right=b.order??Infinity;
+  return (left===right?0:left-right)||Number(a.id===a.pageId)-Number(b.id===b.pageId)||
+    a.id.localeCompare(b.id,'en')||a.pageId.localeCompare(b.pageId,'en');
+}
+function orderBetween(previous,next){
+  if(!previous)return next?.order==null?ORDER_STEP:next.order-ORDER_STEP;
+  if(previous.order==null)return null;
+  if(!next||next.order==null)return previous.order+ORDER_STEP;
+  return previous.order/2+next.order/2;
+}
+async function moveRow(env,rows,{pageId,anchorPageId,side}){
+  if(!['before','after'].includes(side)||typeof pageId!=='string'||typeof anchorPageId!=='string'||pageId===anchorPageId){
+    throw Object.assign(new Error('排序请求无效'),{status:400});
+  }
+  const row=rows.find(item=>item.pageId===pageId);
+  const other=rows.filter(item=>item!==row);
+  const anchor=other.findIndex(item=>item.pageId===anchorPageId);
+  if(!row||anchor<0)throw Object.assign(new Error('条目已变化，请刷新后再排序'),{status:409});
+  const index=anchor+Number(side==='after');
+  if(rows.indexOf(row)===index)return;
+  const previous=other[index-1],next=other[index];
+  const write=async(item,order)=>notion(env,'/pages/'+item.pageId,{method:'PATCH',body:{properties:{[ORDER_FIELD]:{number:order}}}});
+  let order=orderBetween(previous,next);
+  const valid=()=>Number.isFinite(order)&&order>(previous?.order??-Infinity)&&order<(next?.order??Infinity);
+  if(!valid()){
+    // Preserve the visible order while opening gaps, even if a write must be retried.
+    const assigned=rows.filter(item=>item.order!==null);
+    const base=Math.max(0,assigned.at(-1)?.order??0)+ORDER_STEP;
+    if(base>Number.MAX_SAFE_INTEGER-ORDER_STEP*(rows.length+1)){
+      throw Object.assign(new Error('排列顺序数字过大，请在 Notion 中调小后再拖动'),{status:409});
+    }
+    for(let i=assigned.length-1;i>=0;i--){
+      const value=base+i*ORDER_STEP;
+      await write(assigned[i],value);
+      assigned[i].order=value;
+    }
+    // Blank ranks are always at the end. Fill only the prefix needed for this move.
+    const through=Math.max(rows.indexOf(previous),rows.indexOf(next));
+    for(let i=assigned.length;i<=through;i++){
+      if(rows[i]===row)continue;
+      const value=base+i*ORDER_STEP;
+      await write(rows[i],value);
+      rows[i].order=value;
+    }
+    order=orderBetween(previous,next);
+  }
+  await write(row,order);
 }
 function nextGoalCode(branch,arr){const n=arr.filter(x=>x.branch===branch&&GOAL_CODE.test(x.id)).reduce((max,x)=>Math.max(max,Number(x.id.split('-').at(-1))||0),0)+1;return branch+'-'+String(n).padStart(2,'0');}
 function nextPainCode(arr){const n=arr.reduce((max,x)=>Math.max(max,Number(x.id.slice(1))||0),0)+1;return 'P'+String(n).padStart(3,'0');}
@@ -207,11 +258,18 @@ async function bodyJson(request,max=8000){
 function validateAmount(n){if(n===null||n===undefined||n==='')return null;if(typeof n!=='number'||!Number.isFinite(n)||n<0||n>MAX_AMOUNT)throw Object.assign(new Error('金额必须是合理的非负数字或留空'),{status:400});return n;}
 function cleanName(value){const n=typeof value==='string'?value.trim():'';if(!n||n.length>100)throw Object.assign(new Error('名称不能为空，且不得超过100个字'),{status:400});return n;}
 function cleanNote(value){return String(value||'').trim().slice(0,1000);}
-function buildGoalProps({id,name,branch,budget,note,actual,priority}){
+async function dataSourceSchema(env,sourceId){
+  const source=await notion(env,'/data_sources/'+encodeURIComponent(sourceId));
+  return source.properties||{};
+}
+function buildGoalProps({id,name,branch,budget,note},schema){
   const type=branch==='G002'?'60年消费':branch==='G003'?'投资本金':'现金目标';
-  const p={"目标名称":titleValue(name),"编号":textValue(id),"上级编号":textValue(branch),"类别":selectValue(branch),"预算类型":selectValue(type),"优先级":selectValue(priority==='P0'?'P0':'待确认'),"说明":textValue(note)};
+  const p={"目标名称":titleValue(name),"编号":textValue(id)};
+  if(schema[GOAL_FIELDS.parent])p[GOAL_FIELDS.parent]=textValue(branch);
+  if(schema[GOAL_FIELDS.branch])p[GOAL_FIELDS.branch]=selectValue(branch);
+  if(schema[GOAL_FIELDS.type])p[GOAL_FIELDS.type]=selectValue(type);
+  if(schema[GOAL_FIELDS.note]||schema['备注'])p[schema[GOAL_FIELDS.note]?GOAL_FIELDS.note:'备注']=textValue(note);
   if(budget!==undefined&&budget!==null)p['预算人民币']={number:budget};
-  if(actual!==undefined&&actual!==null)p['实际金额']={number:actual};
   return p;
 }
 async function createGoal(env,data,existing,categories){
@@ -219,9 +277,13 @@ async function createGoal(env,data,existing,categories){
   if(!['G001','G002','G003'].includes(branch))throw Object.assign(new Error('请选择有效的目标分支'),{status:400});
   const name=cleanName(data.name),budget=validateAmount(data.budget),note=cleanNote(data.note);
   if(existing.some(g=>g.branch===branch&&g.name.trim()===name))throw Object.assign(new Error('同一分支已存在此目标，请勿重复登记'),{status:409});
-  const id=nextGoalCode(branch,existing),priority=data.priority==='P0'?'P0':'待确认';
-  const props=buildGoalProps({id,name,branch,budget,note,priority});
-  if(data.category!==undefined)props[GOAL_FIELDS.parent]=textValue(CATEGORY_PREFIX+requireCategory('goals',data.category,categories,true));
+  const id=nextGoalCode(branch,existing),schema=await dataSourceSchema(env,env.NOTION_GOALS_SOURCE_ID);
+  const props=buildGoalProps({id,name,branch,budget,note},schema);
+  if(data.category!==undefined){
+    const category=requireCategory('goals',data.category,categories,true);
+    if(!schema[GOAL_FIELDS.parent])throw Object.assign(new Error('Notion 目标库缺少「上级编号」文本列'),{status:409});
+    props[GOAL_FIELDS.parent]=textValue(CATEGORY_PREFIX+category);
+  }
   const page=await notion(env,'/pages',{method:'POST',body:{parent:{type:'data_source_id',data_source_id:env.NOTION_GOALS_SOURCE_ID},properties:props}});
   return asGoal(page);
 }
@@ -234,11 +296,17 @@ async function patchGoal(env,id,data,existing,categories){
     if(existing.some(g=>g.id!==id&&g.branch===goal.branch&&g.name.trim()===name))throw Object.assign(new Error('同一分支已存在此目标'),{status:409});
     props[GOAL_FIELDS.name]=titleValue(name);
   }
-  if(Object.hasOwn(data,'category'))props[GOAL_FIELDS.parent]=textValue(CATEGORY_PREFIX+requireCategory('goals',data.category,categories,true));
+  const moveCategory=Object.hasOwn(data,'category')&&data.category!==goal.category;
+  const changeNote=Object.hasOwn(data,'note')&&data.note!==goal.note;
+  const schema=moveCategory||changeNote?await dataSourceSchema(env,env.NOTION_GOALS_SOURCE_ID):null;
+  if(moveCategory){
+    const category=requireCategory('goals',data.category,categories,true);
+    if(!schema[GOAL_FIELDS.parent])throw Object.assign(new Error('Notion 目标库缺少「上级编号」文本列'),{status:409});
+    props[GOAL_FIELDS.parent]=textValue(CATEGORY_PREFIX+category);
+  }
   if(Object.hasOwn(data,'actual'))props['实际金额']={number:validateAmount(data.actual)};
-  if(Object.hasOwn(data,'note'))props['说明']=textValue(cleanNote(data.note));
+  if(changeNote)props[schema[GOAL_FIELDS.note]?GOAL_FIELDS.note:'备注']=textValue(cleanNote(data.note));
   if(Object.hasOwn(data,'budget'))props['预算人民币']={number:validateAmount(data.budget)};
-  if(Object.hasOwn(data,'priority')){if(!['P0','待确认'].includes(data.priority))throw Object.assign(new Error('优先级无效'),{status:400});props['优先级']=selectValue(data.priority);}
   if(!Object.keys(props).length)throw Object.assign(new Error('没有可更新的字段'),{status:400});
   return asGoal(await notion(env,'/pages/'+goal.pageId,{method:'PATCH',body:{properties:props}}));
 }
@@ -255,6 +323,9 @@ async function createPain(env,data,existingPains,goals,categories){
   const links=Array.isArray(data.links)?[...new Set(data.links)]:[];
   if(links.length>40)throw Object.assign(new Error('一次关联目标过多'),{status:400});
   const id=nextPainCode(existingPains),props=buildPainProps({id,name,tier,links,note},goals);
+  const schema=await dataSourceSchema(env,env.NOTION_PAINS_SOURCE_ID);
+  if(!schema[PAIN_FIELDS.tier])delete props[PAIN_FIELDS.tier];
+  if(!schema[PAIN_FIELDS.links])delete props[PAIN_FIELDS.links];
   const page=await notion(env,'/pages',{method:'POST',body:{parent:{type:'data_source_id',data_source_id:env.NOTION_PAINS_SOURCE_ID},properties:props}});
   return asPain(page,Object.fromEntries(goals.map(g=>[g.pageId,g.id])));
 }
@@ -267,16 +338,21 @@ async function patchPain(env,id,data,existingPains,goals,categories){
     if(existingPains.some(p=>p.id!==id&&p.name.trim()===name))throw Object.assign(new Error('同名痛点已登记'),{status:409});
     props[PAIN_FIELDS.name]=titleValue(name);
   }
-  if(Object.hasOwn(data,'links')){
+  const moveCategory=(Object.hasOwn(data,'category')||Object.hasOwn(data,'tier'))&&(data.category??data.tier)!==pain.category;
+  const editLinks=Object.hasOwn(data,'links');
+  const schema=moveCategory||editLinks?await dataSourceSchema(env,env.NOTION_PAINS_SOURCE_ID):null;
+  if(editLinks){
     if(!Array.isArray(data.links)||data.links.length>40)throw Object.assign(new Error('目标关联格式不正确'),{status:400});
     const links=[...new Set(data.links)];
     const payload=buildPainProps({id,name:pain.name,tier:pain.tier,links,note:pain.note},goals);
-    props['关联目标编号']=payload['关联目标编号'];props['对应目标']=payload['对应目标'];
+    if(schema[PAIN_FIELDS.links])props[PAIN_FIELDS.links]=payload[PAIN_FIELDS.links];
+    props[PAIN_FIELDS.relation]=payload[PAIN_FIELDS.relation];
   }
-  if(Object.hasOwn(data,'note'))props['备注']=textValue(cleanNote(data.note));
-  if(Object.hasOwn(data,'category')||Object.hasOwn(data,'tier')){
+  if(Object.hasOwn(data,'note'))props[PAIN_FIELDS.note]=textValue(cleanNote(data.note));
+  if(moveCategory){
     const category=requireCategory('pains',data.category??data.tier,categories,true);
-    props['层级']=selectValue(TIER_NAMES[category]||CATEGORY_PREFIX+category);
+    if(!schema[PAIN_FIELDS.tier])throw Object.assign(new Error('Notion 痛点库缺少「层级」单选列'),{status:409});
+    props[PAIN_FIELDS.tier]=selectValue(TIER_NAMES[category]||CATEGORY_PREFIX+category);
   }
   if(!Object.keys(props).length)throw Object.assign(new Error('没有可更新的字段'),{status:400});
   const page=await notion(env,'/pages/'+pain.pageId,{method:'PATCH',body:{properties:props}});
@@ -308,6 +384,12 @@ async function api(request,env,url){
         await changeCategory(env,kind,id,method,data,await state(env));
         return json({ok:true},method==='POST'?201:200);
       }
+    }
+    const orderMatch=path.match(/^\/api\/(goals|pains)\/order$/);
+    if(method==='PATCH'&&orderMatch){
+      const data=await bodyJson(request),current=await state(env);
+      await moveRow(env,current[orderMatch[1]],data);
+      return json({ok:true});
     }
     if(method==='POST'&&path==='/api/goals'){
       const data=await bodyJson(request),current=await state(env);
